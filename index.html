@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DECK DECK REVOLUTION — Protótipo</title>
+<link rel="icon" href="assets/cards/verso.webp">
+<link rel="stylesheet" href="css/style.css?v=20261224q">
+</head>
+<body class="menu">
+<div id="bg">
+  <i class="deco"></i>
+  <img class="planet pl" src="assets/ui/bg/planet_left.png" alt=""><img class="planet pr" src="assets/ui/bg/planet_right.png" alt="">
+  <img class="star t1" src="assets/ui/bg/star.png" alt=""><img class="star t2" src="assets/ui/bg/star.png" alt=""><img class="star t3" src="assets/ui/bg/star.png" alt="">
+  <img class="smoke m1" src="assets/ui/bg/smoke1.png" alt=""><img class="smoke m2" src="assets/ui/bg/smoke2.png" alt="">
+  <img class="rocket" src="assets/ui/bg/rocket.png" alt="">
+  <img class="cloud" src="assets/ui/bg/cloud.png" alt="">
+</div>
+
+<header id="top">
+  <img class="mini" src="assets/ui/logo.png" alt="Deck Deck Revolution">
+  <span class="sp"></span>
+  <button id="bH" data-snd="back" hidden aria-label="Menu"><em class="ic">⌂</em><span> Menu</span></button>
+  <button id="bR" hidden aria-label="Reiniciar"><em class="ic">↻</em><span> Reiniciar</span></button>
+  <button id="bM" title="Música" aria-label="Música"><em class="ic">♪</em><span> Música</span></button>
+  <button id="bS" title="Efeitos sonoros" aria-label="Efeitos"><em class="ic">◖))</em><span> Efeitos</span></button>
+</header>
+
+<main>
+  <section id="menu" class="scr">
+    <img class="logo" src="assets/ui/logo.png" alt="Deck Deck Revolution">
+    <div class="mzone">
+      <div id="prompt" class="blink">PRESSIONE START</div>
+      <nav id="mainmenu" hidden>
+        <button class="mbtn" id="go"><span>Jogar</span></button>
+        <button class="mbtn" id="how"><span>Como jogar</span></button>
+        <button class="mbtn" id="opt"><span>Opções</span></button>
+      </nav>
+    </div>
+    <p class="credit">Protótipo de card game · visual inspirado no tema PROJECT WORLD (DDR WORLD)</p>
+  </section>
+
+  <section id="modes" class="scr" hidden>
+    <img class="logo" src="assets/ui/logo.png" alt="Deck Deck Revolution">
+    <div class="mzone">
+      <h2 class="mh">Selecione o modo de jogo</h2>
+      <nav class="mnav" id="playNav">
+        <button class="mbtn" id="pStory" disabled><span>Modo História<small>Em breve</small></span></button>
+        <button class="mbtn" id="pQuick"><span>Partida Rápida<small>Single · Versus</small></span></button>
+        <button class="mbtn" id="pRank" disabled><span>Rankeada<small>Em breve</small></span></button>
+        <button class="mbtn" id="pTour" disabled><span>Modo Torneio<small>Em breve</small></span></button>
+        <button class="mbtn" id="pColl" disabled><span>Coleção<small>Em breve</small></span></button>
+      </nav>
+      <button class="mback" id="pBack" data-snd="back">◀ Voltar</button>
+    </div>
+  </section>
+
+  <section id="mode" class="scr" hidden>
+    <img class="logo" src="assets/ui/logo.png" alt="Deck Deck Revolution">
+    <div class="mzone">
+      <h2 class="mh">Selecione o modo</h2>
+      <nav class="mnav">
+        <button class="mbtn" id="mSingle"><span>Single<small>Você × Bot</small></span></button>
+        <button class="mbtn" id="mVersus"><span>Versus<small>2 jogadores · online</small></span></button>
+      </nav>
+      <button class="mback" id="mBack" data-snd="back">◀ Voltar</button>
+    </div>
+  </section>
+
+  <section id="vsel" class="scr" hidden>
+    <img class="logo" src="assets/ui/logo.png" alt="Deck Deck Revolution">
+    <div class="mzone">
+      <h2 class="mh">Versus online</h2>
+      <nav class="mnav">
+        <button class="mbtn" id="vCreate"><span>Criar partida<small>Você recebe um PIN</small></span></button>
+        <button class="mbtn" id="vJoin"><span>Inserir PIN<small>Entre na sala de um amigo</small></span></button>
+      </nav>
+      <button class="mback" id="vBack" data-snd="back">◀ Voltar</button>
+    </div>
+  </section>
+
+  <section id="vsh" class="scr" hidden>
+    <img class="logo" src="assets/ui/logo.png" alt="Deck Deck Revolution">
+    <div class="mzone">
+      <div class="panel vbox">
+        <h2 class="mh">Seu PIN</h2>
+        <div id="pin" class="pin" aria-live="polite"><i>·</i><i>·</i><i>·</i><i>·</i></div>
+        <p id="hStat" class="vstat">Criando a sala…</p>
+        <p class="vnote">Passe este PIN para o outro jogador. Quando ele entrar, vocês escolhem os decks.</p>
+        <div class="vbtns"><button id="hCopy" hidden>Copiar PIN</button><button id="hCancel" data-snd="back">Cancelar</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="vsj" class="scr" hidden>
+    <img class="logo" src="assets/ui/logo.png" alt="Deck Deck Revolution">
+    <div class="mzone">
+      <div class="panel vbox">
+        <h2 class="mh">Inserir PIN</h2>
+        <input id="pinIn" class="pin pinin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000" aria-label="PIN de 4 números">
+        <p id="jStat" class="vstat">Digite os 4 números do PIN do seu amigo.</p>
+        <div class="vbtns"><button id="jGo" class="big" disabled>Entrar ▶</button><button id="jBack" data-snd="back">Voltar</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="opts" class="scr" hidden>
+    <div class="panel opanel">
+      <h2>Opções</h2>
+      <div class="ocols">
+        <div class="osec">
+          <h3>Configuração de tela</h3>
+          <div class="oseg" id="oScr" role="radiogroup" aria-label="Configuração de tela">
+            <button data-v="auto" role="radio"><b>Automático</b><small>ajusta ao tamanho da janela</small></button>
+            <button data-v="wide" role="radio"><b>Widescreen</b><small>16:9 · 16:10 · 21:9</small></button>
+            <button data-v="sq" role="radio"><b>Quadrada</b><small>4:3 · 5:4 · 3:2</small></button>
+          </div>
+          <p class="onote" id="oScrNote"></p>
+          <button id="oFull">⛶ Tela cheia</button>
+        </div>
+        <div class="osec">
+          <h3>Áudio</h3>
+          <label class="orow"><span>Música</span><input type="range" id="oMus" min="0" max="100" step="5"><output id="oMusV"></output></label>
+          <label class="orow"><span>Efeitos</span><input type="range" id="oSfx" min="0" max="100" step="5"><output id="oSfxV"></output></label>
+        </div>
+      </div>
+      <div class="cacts"><button id="oBack" class="big" data-snd="back">◀ Voltar</button></div>
+    </div>
+  </section>
+
+  <section id="char" class="scr" hidden>
+    <div class="panel cpanel">
+      <h2>Escolha seu personagem</h2>
+      <div class="cleft"><div class="cprev"><img id="cBig" alt=""></div><div class="cname" id="cName"></div></div>
+      <div class="cgrid" id="cGrid" role="radiogroup" aria-label="Personagens"></div>
+      <div class="cacts"><button id="cBack" data-snd="back">◀ Voltar</button><button id="cOk" class="big">Confirmar ▶</button></div>
+    </div>
+  </section>
+
+  <section id="story" class="scr" hidden>
+    <div class="panel stpanel">
+      <div class="sthead"><h2>Modo História</h2><div class="stinf"><span>Cartas <b id="stCards">0</b></span><span>Moedas <b id="stCoin">0</b></span></div></div>
+      <p class="hint" id="stSub"></p>
+      <div class="stlist" id="stList"></div>
+      <div class="afoot"><button id="stBack" data-snd="back">◀ Voltar</button><span class="sp"></span></div>
+    </div>
+  </section>
+
+  <section id="album" class="scr" hidden>
+    <div class="panel apanel">
+      <div class="ahead">
+        <h2 id="aTitle">Coleção</h2>
+        <div class="atot"><b id="aCnt">0/0</b><i class="abar"><i id="aBarF"></i></i></div>
+        <div class="tabs"><button class="tab on" data-t="v" id="aTabV">Por versão</button><button class="tab" data-t="e" id="aTabE">Cartas de efeito</button></div>
+      </div>
+      <div class="alv" id="aLv"></div>
+      <div class="ascroll" id="aScroll">
+        <div class="avers" id="aVers"></div>
+        <div id="aDet" hidden>
+          <div class="adh"><img id="aDlogo" alt=""><b id="aDname"></b><span id="aDcnt"></span></div>
+          <div class="asongs" id="aSongs"></div>
+        </div>
+        <div class="aeff" id="aEff" hidden></div>
+      </div>
+      <div class="afoot"><button id="aBack" data-snd="back">◀ Voltar</button><span class="sp"></span><small id="aHint">Toque numa versão para abrir o álbum.</small></div>
+    </div>
+  </section>
+
+  <section id="diff" class="scr" hidden>
+    <div class="panel dpanel">
+      <h2>Escolha a modalidade</h2>
+      <p class="dnote" id="dNote">As cartas disponíveis na montagem do deck dependem da modalidade.</p>
+      <div class="dgrid" id="dGrid" role="radiogroup" aria-label="Modalidade"></div>
+      <p class="dwait" id="dWait" hidden>Aguardando o anfitrião escolher a modalidade…</p>
+      <div class="cacts"><button id="dBack" data-snd="back">◀ Voltar</button><button id="dOk" class="big">Confirmar ▶</button></div>
+    </div>
+  </section>
+
+  <section id="build" class="scr" hidden>
+    <div class="panel bpanel">
+      <div class="bhead">
+        <h2>Monte seu deck <img id="modeTag" class="mtag" alt="" hidden></h2>
+        <div class="tabs">
+          <button class="tab on" data-t="s" id="tS">Músicas 0/12</button>
+          <button class="tab" data-t="e" id="tE">Especiais 0/5</button>
+        </div>
+      </div>
+      <p class="hint" id="hint">Escolha 12 músicas e 5 especiais. Passe o mouse sobre uma carta para ampliar.</p>
+      <aside id="radar" class="panel">
+        <button id="rtog" class="rtog" aria-expanded="false">Groove Radar do deck <span>▾</span></button>
+        <h4 class="rh">Groove Radar</h4>
+        <div class="rbody">
+          <svg id="rsvg" viewBox="0 0 300 240" role="img" aria-label="Groove Radar do deck"></svg>
+          <div class="trk"><div class="trh"><span class="pill tr">TRICKS</span><b id="trv">0</b></div><div id="skulls"></div></div>
+        </div>
+      </aside>
+      <div class="bmain">
+        <div class="bscroll">
+          <div id="vf" class="vf" role="group" aria-label="Filtrar por versão do jogo"></div>
+          <div id="gS" class="grid"></div>
+          <div id="gE" class="grid" hidden></div>
+        </div>
+        <aside id="ord" class="panel ord" aria-label="Ordem das cartas do deck">
+          <h4>Ordem do deck</h4>
+          <p class="ordh">Arraste as cartas ou use ▲ ▼. A nº 1 é a primeira a entrar em jogo.</p>
+          <ol id="ordList"></ol>
+        </aside>
+      </div>
+      <div class="bfoot">
+        <button id="bk" data-snd="back">◀ Menu</button><span class="sp"></span>
+        <button id="rnd">🎲 Aleatório</button><button id="clr">Limpar</button>
+        <button id="play" class="big" disabled>Jogar vs Bot ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="battle" class="scr" hidden>
+    <div class="hud panel" id="oHud">
+      <div class="who">BOT</div>
+      <img class="av" src="assets/ui/avatar/bot.webp" alt="">
+      <div class="hr1"><div class="gauge" id="oGauge"><i class="gb"></i><i class="gf"></i><img class="gfr" src="assets/ui/gauge/frame.png" alt=""><b></b></div></div>
+      <div class="hr2">
+      <div class="pw"><div id="oD" class="pile"></div><small>Deck</small></div>
+      <div class="pw"><div id="oG" class="pile"></div><small>Cemitério</small></div>
+      <div id="oSp" class="sprow"></div><div id="oF" class="fld"></div>
+      </div>
+    </div>
+
+    <div id="arena" class="panel">
+      <div class="side" id="oSide">
+        <div id="oC" class="slot"></div>
+        <div class="grv" id="oRad"><svg class="gsvg" id="oRsvg" viewBox="0 0 300 250" aria-label="Groove Radar"></svg><div class="gtr"><b id="oTv">0</b><div class="gsk" id="oSk"></div></div></div>
+      </div>
+      <div id="mid"><div id="rd"></div><div class="mcore"><div id="combo" class="combo" hidden><div class="cn"></div><img class="cl" alt="COMBO"></div><div id="pl"></div><div id="calc"></div></div></div>
+      <div class="side" id="mSide">
+        <div id="mC" class="slot"></div>
+        <div class="grv" id="mRad"><svg class="gsvg" id="mRsvg" viewBox="0 0 300 250" aria-label="Groove Radar"></svg><div class="gtr"><b id="mTv">0</b><div class="gsk" id="mSk"></div></div></div>
+      </div>
+    </div>
+    <div id="msg"></div>
+    <div id="skills"></div>
+
+    <div class="hud panel" id="mHud">
+      <div class="who">VOCÊ</div>
+      <img class="av" src="assets/ui/avatar/player.webp" alt="">
+      <div class="hr1"><div class="gauge" id="mGauge"><i class="gb"></i><i class="gf"></i><img class="gfr" src="assets/ui/gauge/frame.png" alt=""><b></b></div></div>
+      <div class="hr2">
+      <div class="pw"><div id="mD" class="pile"></div><small>Deck</small></div>
+      <div class="pw"><div id="mG" class="pile"></div><small>Cemitério</small></div>
+      <div id="mSp" class="sprow"></div><div id="mF" class="fld"></div>
+      <div class="acts"><button id="undo" data-snd="back" hidden>◀ Voltar</button><button id="ok" class="big" hidden></button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tutorial" class="scr" hidden>
+    <div class="tguide panel"><img class="tav" src="assets/ui/bg/rocket.png" alt=""><div class="ttx"><h3 id="tt"></h3><div id="tp"></div></div></div>
+    <div class="tstage panel">
+      <div id="tarena" hidden>
+        <div class="side" id="toSide">
+          <div id="toC" class="slot sBot"></div>
+          <div class="grv" id="toRad" hidden><svg class="gsvg" id="toRsvg" viewBox="0 0 300 250" aria-label="Groove Radar"></svg><div class="gtr"><b id="toTv">0</b><div class="gsk" id="toSk"></div></div></div>
+        </div>
+        <div id="tmid"><div id="tinfo"></div><div id="tcombo" class="combo" hidden><div class="cn"></div><img class="cl" alt="COMBO"></div></div>
+        <div class="side" id="tmSide">
+          <div id="tmC" class="slot sMe"></div>
+          <div class="grv" id="tmRad" hidden><svg class="gsvg" id="tmRsvg" viewBox="0 0 300 250" aria-label="Groove Radar"></svg><div class="gtr"><b id="tmTv">0</b><div class="gsk" id="tmSk"></div></div></div>
+        </div>
+      </div>
+      <div id="tskills" hidden></div><div id="thand" class="sprow" hidden></div><div id="tfree" hidden></div><div id="tact" hidden></div>
+    </div>
+    <nav class="tnav panel"><button id="tprev">◀ Anterior</button><span id="tdots"></span><button id="tnext" class="big">Próximo ▶</button></nav>
+  </section>
+
+  <section id="end" class="scr" hidden>
+    <img class="rtitle" src="assets/ui/banner/results.png" alt="Results">
+    <div class="rbox panel">
+      <img id="banner" alt="">
+      <div class="rmain">
+        <div class="rgrade"><img id="gradeImg" alt=""><div id="stars"><img src="assets/ui/banner/stars_off.png" alt=""><img id="starsOn" src="assets/ui/banner/stars_on.png" alt=""></div><img id="fc" class="fc" hidden alt="Full Combo"></div>
+        <div class="rstats" id="stats"></div>
+      </div>
+      <div class="racts"><button class="big" id="again">Revanche ▶</button><button id="chg">Trocar deck</button><button id="mn" data-snd="back">Menu</button></div>
+    </div>
+  </section>
+</main>
+
+<aside id="lstats" class="panel" hidden>
+  <h4>Julgamentos</h4>
+  <div class="ls"><img src="assets/ui/judge/marvelous.png" alt="Marvelous"><b id="j-marvelous">0</b></div>
+  <div class="ls"><img src="assets/ui/judge/perfect.png" alt="Perfect"><b id="j-perfect">0</b></div>
+  <div class="ls"><img src="assets/ui/judge/great.png" alt="Great"><b id="j-great">0</b></div>
+  <div class="ls"><img src="assets/ui/judge/good.png" alt="Good"><b id="j-good">0</b></div>
+  <div class="ls"><img src="assets/ui/judge/miss.png" alt="Miss"><b id="j-miss">0</b></div>
+  <div class="ls"><img src="assets/ui/judge/ok.png" alt="O.K."><b id="j-ok">0</b></div>
+  <div class="ls"><img src="assets/ui/judge/ng.png" alt="N.G."><b id="j-ng">0</b></div>
+  <div class="lmc"><span>MAX COMBO</span><b id="j-max">0</b></div>
+</aside>
+<div id="judge"></div>
+<div id="rot" role="alert"><img class="rl" src="assets/ui/logo.png" alt="Deck Deck Revolution"><div class="phone"></div><h2>Gire o celular</h2><p>No celular, o Deck Deck Revolution é jogado na <b>horizontal</b>. Vire o aparelho para continuar.</p></div>
+<div id="ready" hidden><img src="assets/ui/banner/ready.png" alt="READY"></div>
+<div id="modal" hidden><div class="mbox panel"><div id="mbody"></div><div id="mbtns"></div></div></div>
+<div id="pv" hidden><img alt=""><small>toque para fechar</small></div>
+<img id="zoom" alt="" hidden>
+
+<script src="js/data.js?v=20261224q"></script>
+<script src="js/engine.js?v=20261224q"></script>
+<script src="js/player.js?v=20261224q"></script>
+<script src="js/audio.js?v=20261224q"></script>
+<script src="js/vendor/peerjs.min.js"></script>
+<script src="js/net.js?v=20261224q"></script>
+<script src="js/ui.js?v=20261224q"></script>
+<script src="js/tutorial.js?v=20261224q"></script>
+<script src="js/album.js?v=20261224q"></script>
+<script src="js/missions.js?v=20261224q"></script>
+<script src="js/story.js?v=20261224q"></script>
+<script src="js/dev.js?v=20261224q"></script>
+</body>
+</html>
