@@ -488,7 +488,7 @@ async function round() {
     if (S.attacker === 'P') { msg('Sua vez de atacar! Escolha uma skill e confirme.'); sk = await pickSkill(); if (VS) Net.send({ t: 'skill', sk }); } // no VERSUS a skill já vai para o adversário (não dá para voltar)
     else if (sk === undefined) {
       if (VS) { msg('Aguardando o adversário escolher a skill…'); const m = await netWait('skill'); sk = Number.isInteger(m.sk) && m.sk >= 0 && m.sk < 6 ? m.sk : 0; }
-      else sk = MISSION && MISSION.m.botSkillBy ? MISSION.m.botSkillBy[Object.keys(MISSION.m.botSkillBy).find(k => S.P.specials.includes(k))] ?? Eng.botSkill(S) : MISSION && MISSION.m.botSkill !== undefined ? MISSION.m.botSkill : botPickSkill(); // missão pode fixar a skill do inimigo
+      else sk = MISSION && MISSION.m.botSkill1 !== undefined && S.round === 1 ? MISSION.m.botSkill1 : MISSION && MISSION.m.botSkillBy ? MISSION.m.botSkillBy[Object.keys(MISSION.m.botSkillBy).find(k => S.P.specials.includes(k))] ?? Eng.botSkill(S) : MISSION && MISSION.m.botSkill !== undefined ? MISSION.m.botSkill : botPickSkill(); // missão pode fixar a skill do inimigo
       msg(`${VS ? 'O adversário' : MISSION ? MISSION.m.enemy.name : 'O Bot'} escolheu ${SK[sk]}.`); renderSkills(sk, true); await sleep(1100);
     }
     renderSkills(sk, true);
@@ -505,6 +505,7 @@ async function round() {
     bs = S.B.specials.includes(m.sp) ? m.sp : null; bkOpp = Number.isInteger(m.bk) ? m.bk : undefined; agOpp = typeof m.ag === 'string' ? m.ag : undefined;
   } else if (MISSION && MISSION.m.botRandVs && S.B.specials.includes('rand') && S.P.cur.id === MISSION.m.botRandVs && (brf = (() => { const pv = curVals('P'), bv = curVals('B'); if (bv[sk] >= pv[sk]) return undefined; const w = [0, 1, 2, 3, 4, 5].filter(i => i !== sk && bv[i] >= pv[i]); return w.length ? w[Math.random() * w.length | 0] : undefined; })()) !== undefined) bs = 'rand'; // missão: contra a carta indicada, o Babylon usa a Random para cair numa skill em que ele tem vantagem
   else if (MISSION && MISSION.m.specsFinal && S.B.deck.length > 0) bs = null; // missão: o inimigo só usa especiais na última carta
+  else if (MISSION && MISSION.m.botAI === 'zero') bs = zeroSp(sk, ps); // Zero, boss do capítulo 2
   else if (MISSION && MISSION.m.botAI === 'yuni2') bs = yuniSp2(sk, ps); // Yuni, capítulo 6, missão 3
   else if (MISSION && MISSION.m.botAI === 'yuni') bs = yuniSp(sk); // Yuni, capítulo 6
   else if (MISSION && MISSION.m.botAI === 'rage4') bs = rageSp4(sk, ps); // boss do Rage
@@ -564,6 +565,14 @@ function yuniSp(sk) {
 }
 // Yuni (capítulo 6, missão 3): Flaming Victory na 1ª rodada · Mad Yuni quando você usa o seu 1º especial · Unbelievable... quando você vai vencer por Good/Great · In Perfect Form quando ela garante Perfect · G-Genius quando uma carta tem 2 vitórias seguidas na mesma skill · One More Time para repetir um especial útil já gasto
 let aiOpt = {};
+function zeroSp(sk, ps) { // Zero (boss do cap. 2), só na última carta (STULTI): Zero numa skill zerada · Reverse quando for perder · Babylon logo após a 1ª vitória da STULTI
+  const B = S.B, P = S.P, bv = curVals('B'), pv = curVals('P'), has = k => B.specials.includes(k);
+  const a = ps === 'rev' ? bv[sk] : pv[sk], b = ps === 'rev' ? pv[sk] : bv[sk]; // com Reverse do jogador, os valores trocam
+  if (has('surv') && b === 0) return 'surv';
+  if (has('rev') && ps !== 'rev' && a > b) return 'rev';
+  if (has('cc_player') && B.bab <= 0 && B.cur.ws) return 'cc_player';
+  return null;
+}
 function yuniSp2(sk, ps) {
   const B = S.B, P = S.P, bv = curVals('B'), pv = curVals('P'), has = k => B.specials.includes(k); aiOpt = {};
   const a = ps === 'rev' ? bv[sk] : pv[sk], b = ps === 'rev' ? pv[sk] : bv[sk]; // com Reverse do jogador, os valores trocam
@@ -604,7 +613,9 @@ function rageSp4(sk, ps) { // ps: especial que o jogador usou nesta rodada; se u
   const B = S.B, bv = curVals('B'), pv = curVals('P'), has = k => B.specials.includes(k), loses = bv[sk] <= pv[sk], basic = SONG_BY_ID[B.cur.id].lv === 'Basic';
   if (has('rest') && S.round === 1) return 'rest';
   if (!ps && has('worm') && sk === 5 && S.attacker === 'P' && loses) return 'worm';
-  if (!ps && has('rev') && basic && pv[sk] > bv[sk]) return 'rev';
+  const nb = B.deck.find(d => SONG_BY_ID[d.id].lv === 'Basic'), nbv = nb && nb.v.map((x, i) => x + fieldAdd(B, nb) + (has('cc_c15') && B.rag <= 0 ? 1 : 0) + (has('rest') && B.rst <= 0 && isRiceSong(nb) ? 3 : 0)); // How to Cook Basic que vem aí (com os bônus que ele terá)
+  const threat = !basic && nbv && pv.some((x, i) => x > nbv[i]); // exceção: a carta ativa do jogador pode vencer a How to Cook Basic mais adiante
+  if (!ps && has('rev') && (basic || threat) && pv[sk] > bv[sk]) return 'rev'; // vira a rodada e elimina a carta ameaçadora antes da hora
   if (has('cc_c15') && basic && B.rag <= 0) return 'cc_c15';
   if (!ps && has('rand') && loses && bv.some((x, i) => i !== sk && x > pv[i])) return 'rand';
   return null;

@@ -61,18 +61,20 @@ const STORY = (() => {
         enemy: { name: 'Zero', av: 'c14', songs: [1091, 1171, 1060], specs: [] }, // GHOSTS (nível 2) · DoLL (nível 4) · END OF THE CENTURY (nível 4)
         rules: { songs: 1, specs: 0, lv: ['Beginner'], only: [1126] },
         goal: { pfc: true, text: 'vencer com <b>Perfect Full Combo</b> (nenhuma rodada abaixo de Perfect e nenhuma carta perdida)' } },
-      { id: 'c2m3', name: 'A carta Zero', intro: 'Hora de conhecer o meu segredo: a carta ZERO. Toda skill zerada da sua carta ativa ganha +2 pontos, para sempre. Eu a empresto por enquanto... ela só será sua quando terminar o meu ginásio. Mostre que sabe usá-la.',
-        enemy: { name: 'Zero', av: 'c14', songs: [1275, 1109, 1326], specs: [] }, // Chronos (nível 2) · BURNING HEAT! (nível 3) · BI (nível 5)
+      { id: 'c2m3', name: 'A carta Zero', intro: 'Hora de conhecer o meu segredo: a carta ZERO. Toda skill zerada da sua carta ativa ganha +2 pontos, para sempre. Eu a empresto por enquanto... ela só será sua quando terminar o meu ginásio. Vou começar com a BURNING HEAT! atacando em TRICKS, e a sua carta tem 0 nessa skill. Se você não usar a Zero agora, já perde!',
+        enemy: { name: 'Zero', av: 'c14', songs: [1109, 1275, 1326], specs: [] }, // BURNING HEAT! (nível 3) · Chronos (nível 2) · BI (nível 5)
+        botStart: true, botSkill1: 5, // o Zero ataca primeiro, em TRICKS (1ª rodada): a Across The Nightmare tem 0 e só a Zero (+2) evita a derrota
         rules: { songs: 1, specs: 1, lv: ['Beginner'], only: [1126] }, loan: ['surv'] }, // só a Across The Nightmare + a carta Zero (Sobrevida) emprestada; a carta definitiva vem ao fim do capítulo
       { id: 'c2m4', name: 'Desempate', intro: 'Desta vez, eu começo. E escolho VOLTAGE. Sempre. Aceite o ataque... vai dar empate, e aí vale o desempate: primeiro o nível da música, depois o Max Combo, por fim o BPM. A sua Across The Nightmare é nível 7, a minha SAGA, nível 4. Veja quem leva.',
         enemy: { name: 'Zero', av: 'c14', songs: [1249], specs: [] }, // S·A·G·A (nível 4): VOLTAGE 4 = o mesmo da Across
         rules: { songs: 1, specs: 0, lv: ['Beginner'], only: [1126] },
         botStart: true, botSkill: 1 }, // o Zero ataca primeiro e sempre escolhe VOLTAGE (índice 1)
       { id: 'c2m5', name: 'BOSS FIGHT', boss: true, chapterEnd: true,
-        intro: 'Você chegou ao fim do caminho. 10 contra 10, com algumas das cartas Beginner mais poderosas que existem. Leve os seus 3 especiais. Os meus só aparecem quando eu chegar na última carta... a STULTI. Se tiver coragem, venha.',
-        enemy: { name: 'Zero', av: 'c14', songs: [1197, 1266, 1214, 1065, 1189, 1209, 1231, 1223, 1353, 1290], specs: ['rand', 'surv', 'roul'] }, // MONDO STREET · smooooch · Baby's Tears · Silent Hill · Konoko no nanatsu · XEPHER · volcano · SOUL CRASH · Red. · STULTI (BOSS)
+        intro: 'Você chegou ao fim do caminho. 10 contra 10, com algumas das cartas Beginner mais poderosas que existem. Leve os seus 3 especiais, mas a carta Zero fica de fora: ela só será sua se você me vencer. Os meus só aparecem quando eu chegar na última carta... a STULTI, e são três: Reverse, Babylon e Zero. Se tiver coragem, venha.',
+        enemy: { name: 'Zero', av: 'c14', songs: [1197, 1266, 1214, 1065, 1189, 1209, 1231, 1223, 1353, 1290], specs: ['rev', 'cc_player', 'surv'] }, // MONDO STREET · smooooch · Baby's Tears · Silent Hill · Konoko no nanatsu · XEPHER · volcano · SOUL CRASH · Red. · STULTI (BOSS)
         specsFinal: true, // o Zero só usa os especiais quando chega na última carta (STULTI)
-        rules: { songs: 10, specs: 3, lv: ['Beginner'] }, loan: ['surv'], // a carta Zero é emprestada na luta; passa a ser sua ao vencer
+        botAI: 'zero', specsBan: ['surv'], // a carta Zero NÃO é emprestada e fica proibida para o jogador nesta luta; ela só passa a ser dele ao vencer
+        rules: { songs: 10, specs: 3, lv: ['Beginner'] },
         noCard: true, unlockChapter: 3, giveSpecials: ['surv'], drawCards: 3, gift: [1290], giveChars: ['c14'], // + personagem Zero na Partida Rápida
         pickCards: { n: 2, ids: [1206, 1263, 1006, 1168, 1342], title: 'Escolha 2 cartas Basic' }, // Under the Sky · oarfish · Have You Never Been Mellow · CURUS · Sayonara heaven
         // vitória: carta Zero + 3 cartas do deck dele (sorteadas entre as que você não tem) + STULTI
@@ -88,8 +90,8 @@ const STORY = (() => {
         noCard: true, drawLevels: [2, 3, 4], // 3 cartas do deck da Emi: 1 de cada nível (2, 3 e 4)
         rewardText: '1ª vitória: <b>3 cartas do deck da Emi</b>, uma de cada nível (2, 3 e 4) + moedas conforme a nota.' },
       { id: 'c3m2', name: 'MILAGRE!',
-        intro: 'Ah, você sobreviveu... fiquei tão feliz! Agora vem o próximo desafio, e dessa vez é mais difícil, desculpa! Você só pode levar UMA carta de nível 1, mas pode usar todos os seus especiais. Eu vou com 7 cartas Basic... Só um milagre pra você ganhar, hihi. Mas eu acredito em você!',
-        enemy: { name: 'Emi', av: 'c17', songs: [1206, 1263, 1006, 1168, 1342, 1177, 1036], specs: [] }, // Under the Sky (2) · oarfish (2) · Have You Never Been Mellow (3) · CURUS (3) · Sayonara heaven (3) · Hunting for you (3) · e-motion (5, última), todas Basic
+        intro: 'Ah, você sobreviveu... fiquei tão feliz! Agora vem o próximo desafio, e dessa vez é mais difícil, desculpa! Você só pode levar UMA carta de nível 1, mas pode usar todos os seus especiais. Eu vou com 8 cartas Basic... Só um milagre pra você ganhar, hihi. Mas eu acredito em você!',
+        enemy: { name: 'Emi', av: 'c17', songs: [1206, 1263, 1006, 1168, 1342, 1177, 1036, 1115], specs: [] }, // Under the Sky (2) · oarfish (2) · Have You Never Been Mellow (3) · CURUS (3) · Sayonara heaven (3) · Hunting for you (3) · e-motion (5) · LONG TRAIN RUNNIN (4, 8ª e última), todas Basic
         rules: { songs: 1, specs: 99, lv: ['Beginner'], lvn: [1], exclude: [1358], text: 'só <b>1 carta de nível 1</b> (menos a Lesson by DJ) e <b>todos</b> os especiais que você tem' }, // 1 carta de nível 1 + todos os especiais disponíveis (inclui cartas de personagem)
         chipSpecs: 5, chipLv: ['Basic'], // informativos da lista: 1 MÚSICA · 5 ESPECIAIS · BASIC
         rewardText: '1ª vitória: <b>1 carta aleatória do deck da Emi</b> que você ainda não tem + moedas conforme a nota.' },
@@ -277,7 +279,7 @@ const STORY = (() => {
   const legal = m => SONGS.filter(s => Player.has(s.id) && m.rules.lv.includes(s.lv) && (!m.rules.only || m.rules.only.includes(s.id)) && (!m.rules.lvn || m.rules.lvn.includes(s.lvn)) && !(m.rules.exclude || []).includes(s.id));
   const deckSize = m => Math.min(m.rules.songs, legal(m).length);
   // Especiais que o jogador pode levar: os que possui + os emprestados pela missão
-  const specPool = m => { const all = [...new Set([...SPEC_KEYS.filter(k => Player.hasSpecial(k)), ...CHAR_SPEC_KEYS.filter(k => Player.hasChar(SPECIALS[k].char)), ...(m.loan || [])])]; const r = m.specsOnly ? all.filter(k => m.specsOnly.includes(k)) : all, ch = m.specsFromPick && (Player.state.story.picked || {})[m.specsFromPick]; return typeof ch === 'string' && r.includes(ch) ? [ch] : r; }; // specsFromPick: só vale o especial que o jogador escolheu naquela missão // especiais que o jogador possui (inclui cartas de personagem já desbloqueadas) + emprestados; specsOnly restringe a lista
+  const specPool = m => { const all = [...new Set([...SPEC_KEYS.filter(k => Player.hasSpecial(k)), ...CHAR_SPEC_KEYS.filter(k => Player.hasChar(SPECIALS[k].char)), ...(m.loan || [])])]; const r = (m.specsOnly ? all.filter(k => m.specsOnly.includes(k)) : all).filter(k => !(m.specsBan || []).includes(k)), ch = m.specsFromPick && (Player.state.story.picked || {})[m.specsFromPick]; return typeof ch === 'string' && r.includes(ch) ? [ch] : r; }; // specsFromPick: só vale o especial que o jogador escolheu naquela missão // especiais que o jogador possui (inclui cartas de personagem já desbloqueadas) + emprestados; specsOnly restringe a lista
   const specSize = m => Math.min(m.rules.specs, specPool(m).length);
   return { chapters, enemy, specPool, specSize, STARTERS, LESSON, L1, all, byId, isOpen, legal, deckSize };
 })();

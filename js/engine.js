@@ -72,27 +72,26 @@ const Eng = {
     if (cnt('nerf')) { R.notes.push('Nerfando: STREAM, VOLTAGE e CHAOS cortados pela metade (exceto Beginner/Basic)');
       const f = (arr, c) => { const lv = song(c).lv; if (lv !== 'Beginner' && lv !== 'Basic') for (let i = 0; i < 3; i++) arr[i] = Math.floor(arr[i] / 2); };
       for (const k of 'PB') { f(V[k], S[k].cur); if (E[k]) f(E[k], S[k].extra); } }
-    if (cnt('rev') === 1) { [V.P, V.B] = [V.B, V.P]; R.notes.push('Revés: skills trocadas entre as cartas'); }
     for (const k of 'PB') { const o = other(k); // Shock Arrow (duradouro): penaliza AIR = 0 do rival em toda rodada
       if (S[k].mine > 0 && V[o][3] === 0) { const mx = Math.max(...V[o]); const i = V[o][sk] === mx ? sk : V[o].indexOf(mx); V[o][i] = Math.max(0, V[o][i] - 2); R.notes.push(`Shock Arrow (${nm(k)}): ${nm(o)} perde 2 em ${SK[i]}`); } }
     for (const k of 'PB') {
       if (S[k].mine > 0 && SHOCK.includes(S[k].cur.id)) { V[k] = V[k].map(x => x + 1); R.notes.push(`Shock Arrow (${nm(k)}): música ⚡ +1 em tudo`); }
       if (S[k].bab > 0 && song(S[k].cur).lv === 'Beginner') { V[k] = V[k].map(x => x + 1); R.notes.push(`Babylon (${nm(k)}): música Beginner +1 em tudo`); }
-      if (S[k].emi > 0 && isEmiSong(S[k].cur)) { V[k] = V[k].map(emiUp); R.notes.push(`Emi (${nm(k)}): música da lista +3 nas skills com valor maior que 1`);
-        const o = other(k); if (cnt('rev') === 1 && !(S[o].emi > 0 && isEmiSong(S[o].cur))) { V[o] = V[o].map(emiUp); R.notes.push(`Revés: o bônus da Emi vale também para a carta de ${nm(o)}`); } } // com o Revés as skills trocam de lado; o bônus da Emi acompanha as duas cartas, para não punir quem usou o Revés
+      if (S[k].emi > 0 && isEmiSong(S[k].cur)) { V[k] = V[k].map(emiUp); R.notes.push(`Emi (${nm(k)}): música da lista +3 nas skills com valor maior que 1`); }
       { const fa = fieldAdd(S[k], S[k].cur); if (fa) { V[k] = V[k].map(x => x + fa); R.notes.push(`Efeito de campo (${nm(k)}): ${SONG_BY_ID[S[k].cur.id].n} +${fa} em tudo`); } }
       if (S[k].yun > 0 && isYuniSong(S[k].cur)) { V[k] = V[k].map(yuniUp); R.notes.push(`Yuni (${nm(k)}): ${SONG_BY_ID[S[k].cur.id].n} +3 nas skills com valor maior que 0`); }
       if (sp[k] === 'worm') { V[k][5] += 3; R.notes.push(`${nm(k)}: Earthworm +3 em TRICKS`); }
       if (sp[k] === 'surv' && V[k][sk] === 0) { V[k][sk] += 2; R.notes.push(`${nm(k)}: Sobrevida +2`); }
       if (sp[k] === 'duo' && E[k]) { V[k][sk] += E[k][sk]; R.notes.push(`${nm(k)}: Duo soma +${E[k][sk]}`); } }
-    if (S.P.rub > 0 || S.B.rub > 0) for (const k of 'PB') { // Ruby (efeito de campo dos dois lados); com o Revés as skills trocam de lado, então o efeito segue a carta de origem
-      const c = S[cnt('rev') === 1 ? other(k) : k].cur;
+    if (S.P.rub > 0 || S.B.rub > 0) for (const k of 'PB') { // Ruby (efeito de campo dos dois lados)
+      const c = S[k].cur;
       if (!RUBY_THEME.has(c.id)) { V[k] = V[k].map(x => Math.max(0, x - 2)); R.notes.push(`Ruby: ${SONG_BY_ID[c.id].n} não é latina/de praia: −2 em tudo`); }
       if (RUBY_UP.has(normN(SONG_BY_ID[c.id].n))) { V[k] = V[k].map(x => x + 2); R.notes.push(`Ruby: ${SONG_BY_ID[c.id].n} +2 em tudo`); } }
-    for (const k of 'PB') { const xd = S[cnt('rev') === 1 ? other(k) : k].cur.xd; if (xd) V[k] = V[k].map((x, i) => Math.max(0, x - xd[i])); } // dano que passou da base (bônus de campo gastos): desconta do valor efetivo
+    for (const k of 'PB') { const xd = S[k].cur.xd; if (xd) V[k] = V[k].map((x, i) => Math.max(0, x - xd[i])); } // dano que passou da base (bônus de campo gastos): desconta do valor efetivo
     // Slow Down / Boost / Jump Off / Freeze Off: cortam até 3 pontos do valor EFETIVO do rival (já com bônus de campo e desgaste), para o corte nunca ser "engolido" pelos bônus
     R.cut = {}; for (const k of 'PB') { const o = other(k), i = { slow: 1, speed: 2, nojump: 3, thaw: 4 }[sp[k]]; if (i === undefined) continue;
       R.cut[k] = Math.min(3, V[o][i]); V[o][i] -= R.cut[k]; }
+    if (cnt('rev') === 1) { [V.P, V.B] = [V.B, V.P]; R.notes.push('Revés: os valores finais das skills (com todos os bônus) foram trocados entre as cartas, sem novos bônus depois'); } // a troca é o ÚLTIMO passo: cada carta recebe exatamente o valor que o adversário tinha
     R.t = { P: V.P[sk], B: V.B[sk] };
     R.eff = { P: [...V.P], B: [...V.B] }; // valores efetivos da rodada (para exibir nas cartas)
     R.w = R.t.P > R.t.B ? 'P' : R.t.B > R.t.P ? 'B' : null;
