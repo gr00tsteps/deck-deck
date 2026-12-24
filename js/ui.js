@@ -499,11 +499,12 @@ async function round() {
   let myBk, myAg; // G-Genius: você escolhe a skill que o adversário não poderá usar
   if (ps === 'again') { const us = [...new Set(S.P.used.filter(u => u !== 'again' && u !== 'madyuni'))]; if (us.length) myAg = await modal('<h3 class="stm">One More Time</h3><p>Escolha o especial já usado para ativar de novo <b>nesta rodada</b>:</p>', us.map(u => [SPECIALS[u].n, u])); }
   if (ps === 'ggen') { const bt = SK.map((n, i) => [n, i]); myBk = await modal('<h3 class="stm">G-Genius</h3><p>Escolha a skill que o adversário ficará <b>impedido de escolher por 5 rodadas</b>:</p>', bt); }
-  let bs, bkOpp, agOpp; // especial do rival: decidido em segredo, depois que você confirma
+  let bs, bkOpp, agOpp, brf; // especial do rival: decidido em segredo, depois que você confirma
   if (VS) {
     Net.send({ t: 'sp', sp: ps, bk: myBk, ag: myAg }); msg('Aguardando o adversário confirmar…'); const m = await netWait('sp');
     bs = S.B.specials.includes(m.sp) ? m.sp : null; bkOpp = Number.isInteger(m.bk) ? m.bk : undefined; agOpp = typeof m.ag === 'string' ? m.ag : undefined;
-  } else if (MISSION && MISSION.m.specsFinal && S.B.deck.length > 0) bs = null; // missão: o inimigo só usa especiais na última carta
+  } else if (MISSION && MISSION.m.botRandVs && S.B.specials.includes('rand') && S.P.cur.id === MISSION.m.botRandVs && (brf = (() => { const pv = curVals('P'), bv = curVals('B'); if (bv[sk] >= pv[sk]) return undefined; const w = [0, 1, 2, 3, 4, 5].filter(i => i !== sk && bv[i] >= pv[i]); return w.length ? w[Math.random() * w.length | 0] : undefined; })()) !== undefined) bs = 'rand'; // missão: contra a carta indicada, o Babylon usa a Random para cair numa skill em que ele tem vantagem
+  else if (MISSION && MISSION.m.specsFinal && S.B.deck.length > 0) bs = null; // missão: o inimigo só usa especiais na última carta
   else if (MISSION && MISSION.m.botAI === 'yuni2') bs = yuniSp2(sk, ps); // Yuni, capítulo 6, missão 3
   else if (MISSION && MISSION.m.botAI === 'yuni') bs = yuniSp(sk); // Yuni, capítulo 6
   else if (MISSION && MISSION.m.botAI === 'rage4') bs = rageSp4(sk, ps); // boss do Rage
@@ -514,7 +515,7 @@ async function round() {
   else if (MISSION && MISSION.m.botAfter) bs = S.B.grave.length >= MISSION.m.botAfter.n && S.B.specials.includes(MISSION.m.botAfter.sp) ? MISSION.m.botAfter.sp : null; // missão: o inimigo usa o especial assim que N cartas dele caírem (e nunca antes)
   else bs = MISSION && MISSION.m.botFirst && S.round === 1 && [].concat(MISSION.m.botFirst).some(k => S.B.specials.includes(k)) ? botFirstSp([].concat(MISSION.m.botFirst), sk) : Eng.botSpecial(S, sk); // missão pode forçar o especial do Babylon na 1ª rodada
   let rf; if (MISSION && MISSION.m.randFavor && ps === 'rand') { const pv = curVals('P'), bv = curVals('B'), w = [0, 1, 2, 3, 4, 5].filter(i => i !== sk && pv[i] > bv[i]); if (w.length) rf = w[Math.random() * w.length | 0]; } // missão: o dado cai numa skill em que você vence
-  const R = Eng.resolve(S, sk, { P: ps, B: bs }, { P: { blk: myBk, again: myAg, rand: rf }, B: VS ? { blk: bs === 'ggen' ? bkOpp : undefined, again: agOpp } : { blk: aiOpt.blk, again: aiOpt.again } }); selSp = null; renderMySp(false);
+  const R = Eng.resolve(S, sk, { P: ps, B: bs }, { P: { blk: myBk, again: myAg, rand: rf }, B: VS ? { blk: bs === 'ggen' ? bkOpp : undefined, again: agOpp } : { blk: aiOpt.blk, again: aiOpt.again, rand: bs === 'rand' ? brf : undefined } }); selSp = null; renderMySp(false);
   for (const k of 'PB') { const c = S[k].cur; if (c && R.w === k) c.ws = c.ws && c.ws.sk === R.sk ? { sk: R.sk, n: c.ws.n + 1 } : { sk: R.sk, n: 1 }; } // sequência de vitórias na mesma skill (G-Genius da Yuni)
   const pl = $('#pl');
   for (const [k, sk2] of ['P', 'B'].flatMap(k => [[k, R.sp[k]], [k, R.reuse && R.reuse[k]]]).filter(e => e[1])) {
@@ -584,6 +585,11 @@ function yuniSp2(sk, ps) {
 }
 // Escolha de skill do bot. O Rage (missões do capítulo 5) nunca usa a mesma skill 3 vezes seguidas: depois de 2 usos seguidos ele troca para a melhor das outras
 function botPickSkill() {
+  if (MISSION && MISSION.m.botPrio && S.P.grave.length >= 1) { // missão: depois de vencer a 1ª carta, o inimigo prioriza a maior das skills da lista; quando empatam (os valores vão caindo), alterna entre elas, a menos usada primeiro
+    const v = curVals('B'), ids = MISSION.m.botPrio.filter(i => v[i] > 0 && !Eng.locked(S.B, i));
+    if (ids.length) { const mx = Math.max(...ids.map(i => v[i])), hist = S.B.skHist || (S.B.skHist = []), c = ids.filter(i => v[i] === mx).sort((a, b) => hist.lastIndexOf(a) - hist.lastIndexOf(b) || Math.random() - .5)[0]; hist.push(c); return c; }
+  }
+  if (MISSION && MISSION.m.botAvoid) { const v = curVals('B'), ids = v.map((_, i) => i).filter(i => v[i] > 0 && !MISSION.m.botAvoid.includes(i) && !Eng.locked(S.B, i)); if (ids.length) return ids[Math.random() * ids.length | 0]; } // missão: o inimigo só escolhe skills com valor acima de 0 e fora da lista (ex.: CHAOS)
   if (!(MISSION && MISSION.m.enemy.av === 'c15')) return Eng.botSkill(S);
   const h = S.B.skRun || (S.B.skRun = { sk: -1, n: 0 }), v = curVals('B'), all = v.map((_, i) => i);
   let ids = all.filter(i => v[i] > 0 && !Eng.locked(S.B, i) && !(h.n >= 2 && i === h.sk));

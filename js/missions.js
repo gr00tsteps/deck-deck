@@ -22,28 +22,30 @@ const STORY = (() => {
     missions: [
       { id: 'c1m1', name: 'Aquecimento', intro: 'Oba, você chegou! Eu sou o Babylon! Vou te mostrar tudo, mas antes... bora duelar! O meu deck são as 3 cartas que você deixou de lado. Vem!',
         enemy: { name: 'Babylon', av: 'player', songs: 'starters', specs: [] }, rules: { songs: 3, specs: 0, lv: ['Beginner'] } },
-      { id: 'c1m2', name: 'Subindo o nível!', intro: 'Uhul, carta nova pra você! Agora eu trouxe as 2 cartas que sobraram e a minha BAG, que é nível 2! Cuidado: se der empate com ela, ganha quem tem o nível maior. E a BAG ganha!',
-        enemy: { name: 'Babylon', av: 'player', songs: 'leftover', extra: [1131], specs: [] }, rules: { songs: 3, specs: 0, lv: ['Beginner'] } },
+      { id: 'c1m2', name: 'Subindo o nível!', intro: 'Uhul, carta nova pra você! Agora eu trouxe as 2 cartas que sobraram e a minha BAG, que é nível 2! Cuidado: se der empate com ela, ganha quem tem o nível maior. E a BAG ganha! Ah, e vou guardar a sua Lesson by DJ por um tempinho: você já aprendeu com ela, agora é hora de se virar com as outras cartas!',
+        enemy: { name: 'Babylon', av: 'player', songs: 'leftover', extra: [1131], specs: [] }, rules: { songs: 3, specs: 0, lv: ['Beginner'], exclude: [1358], text: 'só cartas Beginner que você possui (menos a Lesson by DJ)' } },
       { id: 'c1m3', name: 'Enfraquecendo o inimigo', intro: 'Olha só, agora você tem mais cartas do que eu! Mas presta atenção: quem ganha uma skill tira aquele valor da carta do outro, pra sempre! Usa as suas cartas pra deixar as minhas bem fraquinhas!',
-        enemy: { name: 'Babylon', av: 'player', songs: [1020, 1045, 1035], specs: [] }, rules: { songs: 5, specs: 0, lv: ['Beginner'] } },
+        enemy: { name: 'Babylon', av: 'player', songs: [1020, 1045, 1035], specs: [] }, rules: { songs: 4, specs: 0, lv: ['Beginner'], exclude: [1358], text: 'só cartas Beginner que você possui (menos a Lesson by DJ)' } },
       { id: 'c1m4', name: 'Carta Especial', intro: 'Chegou a hora das cartas especiais, que legal! Vou te emprestar a minha Segunda Chance (Roulette). Usa na hora certa! Se você me ganhar, ela é sua!',
         enemy: { name: 'Babylon', av: 'player', songs: [1000, 1167, 1025, 1262, 1236], specs: [] }, // ordem fixa: BUTTERFLY, CURUS, BOOM BOOM DOLLAR, oarfish, A GEISHA'S DREAM (todas nível 2)
-        rules: { songs: 5, specs: 1, lv: ['Beginner'] }, loan: ['roul'], giveSpecials: ['roul'] },
+        rules: { songs: 5, specs: 1, lv: ['Beginner'], exclude: [1358], text: 'só cartas Beginner que você possui (menos a Lesson by DJ)' }, loan: ['roul'], giveSpecials: ['roul'] },
       { id: 'c1m5', name: 'Groove Radar', intro: 'Olha o Groove Radar do meu deck antes de escolher! Ele mostra onde eu sou forte e onde eu sou fraquinho. O meu deck é todo bagunçado, haha! Quem lê o radar escolhe o melhor ataque!',
         enemy: { name: 'Babylon', av: 'player', songs: [1010, 1114, 1040, 1253, 1308], specs: ['roul'] }, // ordem fixa: KUNG FU FIGHTING, LONG TRAIN RUNNIN, GET UP 'N MOVE, in love wit you, Romancing Layer (todas nível 2)
-        rules: { songs: 5, specs: 1, lv: ['Beginner'] } },
-      { id: 'c1m6', name: 'Evite o revés!', intro: 'Agora você pode levar as suas 8 cartas! Eu trouxe uma especial nova: a Random! Ela troca a skill da rodada por outra, e nunca é a que você escolheu. É sorte, ou azar! Prepara um deck bem forte!',
+        rules: { songs: 5, specs: 1, lv: ['Beginner'], exclude: [1358], text: 'só cartas Beginner que você possui (menos a Lesson by DJ)' } },
+      { id: 'c1m6', name: 'Evite o revés!', intro: 'Agora você pode levar as suas 7 cartas! Eu trouxe uma especial nova: a Random! Ela troca a skill da rodada por outra, e nunca é a que você escolheu. É sorte, ou azar! Prepara um deck bem forte!',
         enemy: { name: 'Babylon', av: 'player', songs: [1104, 1118, 1015], specs: ['rand'] }, // ordem fixa: BREAK DOWN!, Secret Rendez-vous, MAKE IT BETTER (todas nível 3)
         botFirst: 'rand', // o Babylon sempre usa a Random na 1ª rodada
-        rules: { songs: 8, specs: 1, lv: ['Beginner'] }, giveSpecials: ['rand'] },
-      { id: 'c1m7', name: 'De igual pra igual', intro: 'Uau, olha até onde a gente chegou! Agora é de igual pra igual: 5 cartas e 2 especiais pra cada um! Usa tudo que você aprendeu. Vai ser demais!',
+        rules: { songs: 7, specs: 1, lv: ['Beginner'], exclude: [1358], text: 'só cartas Beginner que você possui (menos a Lesson by DJ)' }, giveSpecials: ['rand'] },
+      { id: 'c1m7', name: 'De igual pra igual', intro: 'Uau, olha até onde a gente chegou! Agora é de igual pra igual: 5 cartas e 2 especiais pra cada um! E olha só: eu tô devolvendo a sua Lesson by DJ! Mas cuidado, agora eu sei como ela funciona, e a minha Random vai estar de olho nela! Usa tudo que você aprendeu. Vai ser demais!',
         enemy: { name: 'Babylon', av: 'player', songs: [1205, 1240, 1030, 1285, 1074], specs: ['roul', 'rand'] }, // ordem fixa: Under the Sky (2), Party Lights (2), BRILLIANT 2U (3), SNOW PRISM (3), Holic (4)
-        rules: { songs: 5, specs: 2, lv: ['Beginner'] } },
+        rules: { songs: 5, specs: 2, lv: ['Beginner'] }, botRandVs: 1358 }, // se você levar a Lesson by DJ, o Babylon usa a Random para vencê-la numa skill em que tem vantagem
       { id: 'c1m8', name: 'BOSS FIGHT', boss: true, chapterEnd: true, // boss: alerta vermelho piscando no 1º clique (estilo extra stage)
-         intro: 'É a última prova do capítulo, e eu tô muito animado! Eu só tenho UMA carta, mas é a Across The Nightmare, nível 7, e mais 3 especiais! Será que você consegue? Boa sorte!',
-        enemy: { name: 'Babylon', av: 'player', songs: [1126], specs: ['rev', 'thaw', 'speed'] }, // 1 carta (Across The Nightmare, nível 7) + Reverse, Freeze Off e Boost
-        botFirst: ['rev', 'thaw', 'speed'], // sempre usa um deles na 1ª rodada, escolhendo o que tira a situação adversa
-        rules: { songs: 5, specs: 2, lv: ['Beginner'] },
+         intro: 'É a última prova do capítulo, e eu tô muito animado! Eu só tenho UMA carta, mas é a Across The Nightmare, nível 7, e mais 2 especiais: a minha carta Babylon e a Random! Será que você consegue? Boa sorte!',
+        enemy: { name: 'Babylon', av: 'player', songs: [1126], specs: ['cc_player', 'rand'] }, // 1 carta (Across The Nightmare, nível 7) + carta Babylon e Random
+        botFirst: 'cc_player', // sempre ativa a carta Babylon na 1ª rodada (Beginner +1 em tudo até o fim)
+        botAvoid: [2], // o Babylon só escolhe skills com valor acima de 0 e nunca CHAOS
+        botPrio: [0, 1, 3], // depois de vencer a 1ª carta: prioriza a maior entre STREAM, VOLTAGE e AIR e alterna quando empatam, até zerarem
+        rules: { songs: 10, specs: 2, lv: ['Beginner'] },
         giveSpecials: ['rev'], gift: [1177], giveChars: ['player'], // personagem Babylon liberado na Partida Rápida
         // Reverse + Hunting for you (Basic 3, 1ª carta Basic); a Across The Nightmare vem como a carta do inimigo (único deck dele)
         unlock: ['quick'], unlockChapter: 2 }, // libera a Partida Rápida e o Capítulo 2
