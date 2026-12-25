@@ -697,8 +697,8 @@ async function results(r) {
   const emiLv = (MODES.find(x => x[0] === MODE) || [])[1], emiPool = EMI_SONG_IDS.filter(id => !Player.has(id) && (!emiLv || SONG_BY_ID[id].lv === emiLv)); // Emi: vitória com a carta Emi usada e uma música dela como carta vencedora sorteia uma carta ainda não desbloqueada
   const ec = !MISSION && r === 'P' && S.P.used.includes('cc_c17') && isEmiSong(S.P.cur) && emiPool.length ? emiPool[Math.floor(Math.random() * emiPool.length)] : null;
   if (ec) Player.give(ec, 'emi:unlock');
-  const yuniPool = YUNI_SONG_IDS.filter(id => !Player.has(id) && (!emiLv || SONG_BY_ID[id].lv === emiLv)); // Yuni: vitória usando algum especial da coleção dela sorteia uma música dela ainda não desbloqueada (do nível jogado)
-  const yc = !MISSION && r === 'P' && S.P.used.some(k => YUNI_SPECS.includes(k)) && yuniPool.length ? yuniPool[Math.floor(Math.random() * yuniPool.length)] : null;
+  const yuniPool = YUNI_SONG_IDS.filter(id => !Player.has(id) && (!emiLv || SONG_BY_ID[id].lv === emiLv)); // Yuni: vitória jogando com a Yuni e usando algum especial da coleção dela sorteia uma música dela ainda não desbloqueada (do nível jogado)
+  const yc = !MISSION && r === 'P' && myAv === 'c16' && S.P.used.some(k => YUNI_SPECS.includes(k)) && yuniPool.length ? yuniPool[Math.floor(Math.random() * yuniPool.length)] : null;
   if (yc) Player.give(yc, 'yuni:unlock');
   const rwd = MISSION ? Story.finish(r) : null; // grava a recompensa já aqui: sair da tela antes do fim da animação não a perde
   show('end'); Snd.stop(); Snd.play(r === 'P' ? 'cleared' : r === 'B' ? 'gameover' : 'draw');
