@@ -641,3 +641,6 @@ const RUBY_THEME = new Set([...LATIN_SONGS, ...BEACH_SONGS]); // Ruby: cartas de
 // Cartas da Emi (as 5 músicas ligadas à carta especial dela, de qualquer nível): ficam ocultas até serem ganhas. Além das que vêm do capítulo 3, saem na Partida Rápida (Single/Versus) vencendo com a carta Emi ativa e uma música dela como carta vencedora: sorteia uma ainda não desbloqueada (na modalidade ALL, de qualquer nível; nas outras, só do nível da modalidade).
 const EMI_SONG_IDS = (() => { const nn = n => n.toLowerCase().replace(/[^a-z0-9]/g, ''), set = new Set(CHAR_CARDS.c17.songs.map(nn)); return SONGS.filter(s => set.has(nn(s.n))).map(s => s.id); })();
 EMI_SONG_IDS.forEach(id => SECRET.add(id));
+const YUNI_SONG_IDS = SONGS.filter(s => /^(yunisnocturnaldays|sparkledreams)$/.test(s.n.toLowerCase().replace(/[^a-z0-9]/g, ''))).map(s => s.id); // Yuni's Nocturnal Days e Sparkle Dreams (todas as dificuldades)
+YUNI_SONG_IDS.forEach(id => SECRET.add(id)); // secretas: só aparecem para quem as tem
+const YUNI_SPECS = ['again', 'ggen', 'madyuni', 'flame', 'pform', 'risky', 'cc_c16']; // coleção de especiais da Yuni

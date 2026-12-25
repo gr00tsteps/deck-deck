@@ -697,6 +697,9 @@ async function results(r) {
   const emiLv = (MODES.find(x => x[0] === MODE) || [])[1], emiPool = EMI_SONG_IDS.filter(id => !Player.has(id) && (!emiLv || SONG_BY_ID[id].lv === emiLv)); // Emi: vitória com a carta Emi usada e uma música dela como carta vencedora sorteia uma carta ainda não desbloqueada
   const ec = !MISSION && r === 'P' && S.P.used.includes('cc_c17') && isEmiSong(S.P.cur) && emiPool.length ? emiPool[Math.floor(Math.random() * emiPool.length)] : null;
   if (ec) Player.give(ec, 'emi:unlock');
+  const yuniPool = YUNI_SONG_IDS.filter(id => !Player.has(id) && (!emiLv || SONG_BY_ID[id].lv === emiLv)); // Yuni: vitória usando algum especial da coleção dela sorteia uma música dela ainda não desbloqueada (do nível jogado)
+  const yc = !MISSION && r === 'P' && S.P.used.some(k => YUNI_SPECS.includes(k)) && yuniPool.length ? yuniPool[Math.floor(Math.random() * yuniPool.length)] : null;
+  if (yc) Player.give(yc, 'yuni:unlock');
   const rwd = MISSION ? Story.finish(r) : null; // grava a recompensa já aqui: sair da tela antes do fim da animação não a perde
   show('end'); Snd.stop(); Snd.play(r === 'P' ? 'cleared' : r === 'B' ? 'gameover' : 'draw');
   if (fc) Snd.play('fullcombo');
@@ -706,6 +709,7 @@ async function results(r) {
   Snd.play('score'); countUp($('#exv'), fin, 1200); await sleep(1800); Snd.bgm('results');
   if (rwd) await Story.showReward(rwd);
   if (ec) await modal(`<h3 class="stm">Carta secreta!</h3><p>A força da Emi te recompensou: você ganhou <b>${SONG_BY_ID[ec].n}</b> (${SONG_BY_ID[ec].lv})!</p><div class="strow"><img class="stc" src="${img(ec)}" width="120" alt="${SONG_BY_ID[ec].n}"></div>`, [['Que sorte!', true, 'big']]);
+  if (yc) await modal(`<h3 class="stm">Carta secreta!</h3><p>A energia noturna da Yuni te recompensou: você ganhou <b>${SONG_BY_ID[yc].n}</b> (${SONG_BY_ID[yc].lv})!</p><div class="strow"><img class="stc" src="${img(yc)}" width="120" alt="${SONG_BY_ID[yc].n}"></div>`, [['Que noite! 🌙', true, 'big']]);
   if (zo) await modal(`<h3 class="stm">Carta secreta!</h3><p>Jogar com o Zero revelou um segredo: você ganhou a carta <b>ZERO-ONE</b> (${SONG_BY_ID[zo].lv})!</p><div class="strow"><img class="stc" src="${img(zo)}" width="120" alt="ZERO-ONE"></div>`, [['Incrível!', true, 'big']]);
   if (zr) await modal(`<h3 class="stm">Carta secreta!</h3><p>Nenhuma carta perdida! Você ganhou a carta <b>ZERO</b> (${SONG_BY_ID[zr].lv})!</p><div class="strow"><img class="stc" src="${img(zr)}" width="120" alt="ZERO"></div>`, [['Incrível!', true, 'big']]);
   if (cq) await modal(`<h3 class="stm">Carta secreta!</h3><p>Vitória perfeita com a Ruby! Você ganhou a carta <b>Caribbean Queen</b> (${SONG_BY_ID[cq].lv})!</p><div class="strow"><img class="stc" src="${img(cq)}" width="120" alt="Caribbean Queen"></div>`, [['¡Olé! 🎉', true, 'big']]);
