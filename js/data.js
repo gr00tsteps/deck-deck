@@ -657,7 +657,7 @@ const SPECIALS2 = {
   sortbpm: { id: 346, n: 'Sort by BPM', t: 'BPM', d: 'Por 3 rodadas (esta inclusive), vence a música de maior BPM.', nw: true },
   sortlv: { id: 347, n: 'Sort by Difficulty', t: 'Level', d: 'Por 3 rodadas (esta inclusive), vence a música de maior nível.', nw: true },
   radar: { id: 348, n: 'Groove Radar', t: 'O conjunto da obra', d: 'Vence quem tiver a maior soma das 6 skills. A carta vencedora perde exatamente o valor de cada skill da perdedora.', nw: true },
-  fastbpm: { id: 349, n: 'Fast', t: 'Passos rápidos', d: 'Nesta rodada vence a música de maior BPM. Se alguém usar Slow na mesma rodada, vai para o desempate.', nw: true },
+  fastbpm: { id: 349, n: 'Fast', t: 'Passos rápidos', d: 'A música de maior BPM vence a rodada. Gera empate (vai para o desempate) se o adversário usar a carta Slow na mesma rodada.', nw: true },
   slowbpm: { id: 350, n: 'Slow', t: 'Passos lentos', d: 'Nesta rodada vence a música de MENOR BPM. Se alguém usar Fast na mesma rodada, vai para o desempate.', nw: true },
   x05: { id: 351, n: '0.5x', t: 'Embolado', d: 'Sua carta ativa DOBRA a skill CHAOS, mas perde metade da VOLTAGE (permanente).', nw: true },
   x1: { id: 352, n: '1X', t: 'Modo padrão', d: 'Se 0.5x ou 2x já foram usados, as skills CHAOS e VOLTAGE da sua carta ativa voltam aos valores originais.', nw: true },
