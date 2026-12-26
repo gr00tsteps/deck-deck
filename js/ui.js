@@ -149,9 +149,9 @@ function refreshVf(pool = poolView()) { // desativa versões sem cartas na modal
 $('#vf').onclick = e => { const b = e.target.closest('.vchip'); if (!b || b.disabled) return; const v = b.dataset.v || null; VER = v && VER === v ? null : v; refreshVf(); applyFilter(); Snd.play('select', 0.5); $('#vf').closest('.bscroll').scrollTop = 0; };
 $('#vf').addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); $('#vf').scrollLeft += e.deltaY; } }, { passive: false }); // roda do mouse rola a faixa na horizontal
 function applyMode() { // filtra o catálogo do montador de deck e recalcula o Groove Radar
-  document.querySelectorAll('#gE > *').forEach(c => (c.hidden = MISSION ? !Story.specPool().includes(c.dataset.k) : SPECIALS[c.dataset.k].char ? !hasSp(c.dataset.k) : ownOnly() && !hasSp(c.dataset.k))); // missão: só especiais que o jogador tem/recebeu emprestados
+  document.querySelectorAll('#gE > *').forEach(c => (c.hidden = MISSION ? !Story.specPool().includes(c.dataset.k) : SPECIALS[c.dataset.k].char || SPECIALS[c.dataset.k].nw ? !hasSp(c.dataset.k) : ownOnly() && !hasSp(c.dataset.k))); // missão: só especiais que o jogador tem/recebeu emprestados
   const pool = poolView();
-  if (ownOnly()) setRules(Math.min(DEF0.songs, pool.length), Math.min(DEF0.specs, [...SPEC_KEYS, ...CHAR_SPEC_KEYS].filter(hasSp).length)); // deck menor se o jogador tem poucas cartas (sem completar com cartas que ele não tem)
+  if (ownOnly()) setRules(Math.min(DEF0.songs, pool.length), Math.min(DEF0.specs, [...SPEC_KEYS, ...SPEC2_KEYS, ...CHAR_SPEC_KEYS].filter(hasSp).length)); // deck menor se o jogador tem poucas cartas (sem completar com cartas que ele não tem)
   refreshVf(pool); applyFilter();
   [...pick.s].forEach(id => !inMode(id) && pick.s.delete(id));
   [...pick.s].slice(DECK).forEach(id => pick.s.delete(id)); [...pick.e].slice(NSPEC).forEach(k => pick.e.delete(k));
@@ -358,14 +358,14 @@ function refresh() {
 drawVf(); refreshVf();
 const VI = Object.fromEntries(VERSIONS.map((v, i) => [v[0], i]));
 $('#gS').append(...SONGS.slice().sort((a, b) => VI[a.v] - VI[b.v] || a.n.localeCompare(b.n) || a.lvn - b.lvn).map(s => tile(s.id, 's', s.id))); // por versão, depois música, depois nível
-$('#gE').append(...[...SPEC_KEYS, ...CHAR_SPEC_KEYS].map(k => tile(SPECIALS[k].id, 'e', k)));
+$('#gE').append(...[...SPEC_KEYS, ...SPEC2_KEYS, ...CHAR_SPEC_KEYS].map(k => tile(SPECIALS[k].id, 'e', k)));
 document.querySelectorAll('.tab').forEach(t => (t.onclick = () => {
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
   $('#gS').hidden = t.dataset.t !== 's'; $('#gE').hidden = t.dataset.t !== 'e'; $('#vf').hidden = t.dataset.t !== 's';
 }));
 $('#clr').onclick = () => { pick.s.clear(); pick.e.clear(); refresh(); };
 // Aleatório respeita o filtro de versão quando ele tem cartas suficientes
-$('#rnd').onclick = () => { const pool = poolView().filter(s => !VER || s.v === VER), r = Eng.randomDeck(pool.length >= DECK ? pool : poolView()); pick.s = new Set(r.songs); pick.e = new Set(MISSION ? Story.specPool().sort(() => Math.random() - .5).slice(0, NSPEC) : ownOnly() ? [...SPEC_KEYS, ...CHAR_SPEC_KEYS].filter(hasSp).sort(() => Math.random() - .5).slice(0, NSPEC) : r.specs); Snd.play('select'); refresh(); }; // missão: só especiais permitidos
+$('#rnd').onclick = () => { const pool = poolView().filter(s => !VER || s.v === VER), r = Eng.randomDeck(pool.length >= DECK ? pool : poolView()); pick.s = new Set(r.songs); pick.e = new Set(MISSION ? Story.specPool().sort(() => Math.random() - .5).slice(0, NSPEC) : ownOnly() ? [...SPEC_KEYS, ...SPEC2_KEYS, ...CHAR_SPEC_KEYS].filter(hasSp).sort(() => Math.random() - .5).slice(0, NSPEC) : r.specs); Snd.play('select'); refresh(); }; // missão: só especiais permitidos
 $('#bk').onclick = () => (MISSION ? Story.open() : goMenu(true));
 $('#play').onclick = () => (VS ? vsReady() : startBattle());
 async function vsReady() { // VERSUS: envia seu deck, espera o do adversário e a semente do embaralhamento
@@ -392,7 +392,7 @@ function renderPiles() {
   setPile($('#oD'), S.B.deck.length); setPile($('#oG'), S.B.grave.length);
   setPile($('#mD'), S.P.deck.length); setPile($('#mG'), S.P.grave.length);
   setGauge('#oGauge', alive('B'), S.B.size); setGauge('#mGauge', alive('P'), S.P.size);
-  for (const [k, e] of [['P', '#mF'], ['B', '#oF']]) $(e).textContent = [S[k].mine > 0 ? '⚡ SHOCK ARROW ATIVO' : '', S[k].bab > 0 ? '★ BABYLON ATIVA' : '', S[k].emi > 0 ? '★ EMI ATIVA' : '', S[k].rub > 0 ? '★ RUBY ATIVA' : '', S[k].rag > 0 ? '★ RAGE ATIVA' : '', S[k].yun > 0 ? '★ YUNI ATIVA' : '', S[k].rst > 0 ? '★ RESTAURANTE ATIVO' : '', S[k].fes > 0 ? '★ FESTIVAL ATIVO' : '', S[k].pfm > 0 ? '★ PERFECT FORM (+' + S[k].pf + ')' : '', S[k].burn > 0 ? '🔥 CAMPO MINADO (' + S[k].burn + ')' : '', S[k].lock && S[k].lock.left > 0 ? '🚫 ' + SK[S[k].lock.sk] + ' BLOQUEADA (' + S[k].lock.left + ')' : ''].filter(Boolean).join(' · ');
+  for (const [k, e] of [['P', '#mF'], ['B', '#oF']]) $(e).textContent = [S[k].mine > 0 ? '⚡ SHOCK ARROW ATIVO' : '', S[k].bab > 0 ? '★ BABYLON ATIVA' : '', S[k].emi > 0 ? '★ EMI ATIVA' : '', S[k].rub > 0 ? '★ RUBY ATIVA' : '', S[k].rag > 0 ? '★ RAGE ATIVA' : '', S[k].yun > 0 ? '★ YUNI ATIVA' : '', S[k].rst > 0 ? '★ RESTAURANTE ATIVO' : '', S[k].fes > 0 ? '★ FESTIVAL ATIVO' : '', S[k].pfm > 0 ? '★ PERFECT FORM (+' + S[k].pf + ')' : '', S[k].burn > 0 ? '🔥 CAMPO MINADO (' + S[k].burn + ')' : '', S[k].apose > 0 ? '★ ALICE’S POSE' : '', S[k].amir > 0 ? '★ ALICE’S MIRROR' : '', S[k].snw > 0 ? '★ SNOW DAYS' : '', S[k].swt > 0 ? '★ SWEET +1/rodada' : '', S[k].fine > 0 ? '★ DOING FINE' : '', S[k].awe > 0 ? '★ AWESOME!' + (S[k].mv >= 3 ? ' (+3)' : '') : '', Eng.held(S[k]) ? '🔒 O.K.!!! (preso em FREEZE)' : '', S[k].ngT && S[k].ngT === S[k].cur ? '⛔ N.G.' : '', S.oni && k === 'P' ? '👹 ONI MODE' : '', S.sortM && k === 'P' ? '↕ SORT BY ' + (S.sortM.m === 'bpm' ? 'BPM' : 'LEVEL') + ' (' + S.sortM.left + ')' : '', S[k].lock && S[k].lock.left > 0 ? '🚫 ' + SK[S[k].lock.sk] + ' BLOQUEADA (' + S[k].lock.left + ')' : ''].filter(Boolean).join(' · ');
   const o = $('#oSp'); o.innerHTML = '';
   S.B.specials.forEach(() => { const c = mkCard(0, false); c.classList.add('sm'); o.append(c); });
   if (!S.B.specials.length) o.innerHTML = '<i>sem especiais</i>';
@@ -485,10 +485,11 @@ async function round() {
 
   let sk, ps = null;
   for (;;) {
-    if (S.attacker === 'P') { msg('Sua vez de atacar! Escolha uma skill e confirme.'); sk = await pickSkill(); if (VS) Net.send({ t: 'skill', sk }); } // no VERSUS a skill já vai para o adversário (não dá para voltar)
+    if (S.attacker === 'P' && Eng.held(S.P)) { sk = 4; msg('O.K.!!!: você está preso em FREEZE até perder a carta.'); renderSkills(4, true); await sleep(900); if (VS) Net.send({ t: 'skill', sk }); }
+    else if (S.attacker === 'P') { msg('Sua vez de atacar! Escolha uma skill e confirme.'); sk = await pickSkill(); if (VS) Net.send({ t: 'skill', sk }); } // no VERSUS a skill já vai para o adversário (não dá para voltar)
     else if (sk === undefined) {
       if (VS) { msg('Aguardando o adversário escolher a skill…'); const m = await netWait('skill'); sk = Number.isInteger(m.sk) && m.sk >= 0 && m.sk < 6 ? m.sk : 0; }
-      else sk = MISSION && MISSION.m.botSkill1 !== undefined && S.round === 1 ? MISSION.m.botSkill1 : MISSION && MISSION.m.botSkillBy ? MISSION.m.botSkillBy[Object.keys(MISSION.m.botSkillBy).find(k => S.P.specials.includes(k))] ?? Eng.botSkill(S) : MISSION && MISSION.m.botSkill !== undefined ? MISSION.m.botSkill : botPickSkill(); // missão pode fixar a skill do inimigo
+      else sk = Eng.held(S.B) ? 4 : MISSION && MISSION.m.botSkill1 !== undefined && S.round === 1 ? MISSION.m.botSkill1 : MISSION && MISSION.m.botSkillBy ? MISSION.m.botSkillBy[Object.keys(MISSION.m.botSkillBy).find(k => S.P.specials.includes(k))] ?? Eng.botSkill(S) : MISSION && MISSION.m.botSkill !== undefined ? MISSION.m.botSkill : botPickSkill(); // missão pode fixar a skill do inimigo
       msg(`${VS ? 'O adversário' : MISSION ? MISSION.m.enemy.name : 'O Bot'} escolheu ${SK[sk]}.`); renderSkills(sk, true); await sleep(1100);
     }
     renderSkills(sk, true);
@@ -499,6 +500,9 @@ async function round() {
   let myBk, myAg; // G-Genius: você escolhe a skill que o adversário não poderá usar
   if (ps === 'again') { const us = [...new Set(S.P.used.filter(u => u !== 'again' && u !== 'madyuni'))]; if (us.length) myAg = await modal('<h3 class="stm">One More Time</h3><p>Escolha o especial já usado para ativar de novo <b>nesta rodada</b>:</p>', us.map(u => [SPECIALS[u].n, u])); }
   if (ps === 'ggen') { const bt = SK.map((n, i) => [n, i]); myBk = await modal('<h3 class="stm">G-Genius</h3><p>Escolha a skill que o adversário ficará <b>impedido de escolher por 5 rodadas</b>:</p>', bt); }
+  let myJk, myRev; // cartas novas com escolha: skill do bônus (Marvelous!/Perfect!/Great!/Good!/Miss...) e carta a reviver (Alice). No VERSUS vale a escolha automática.
+  if (!VS && ['jmarv', 'jperf', 'jgreat', 'jgood', 'miss'].includes(ps)) myJk = await modal(`<h3 class="stm">${SPECIALS[ps].n}</h3><p>${ps === 'miss' ? 'Escolha a skill que receberá <b>+5 na sua próxima carta</b> se você perder esta rodada:' : 'Escolha a skill que receberá o <b>bônus permanente</b> se a condição for cumprida:'}</p>`, SK.map((n, i) => [n, i]));
+  if (!VS && ps === 'cc_c1' && S.P.grave.length) myRev = await modal('<h3 class="stm">Alice</h3><p>Escolha a carta do cemitério que volta ao <b>topo do seu baralho</b>:</p>', S.P.grave.map(c => [`${SONG_BY_ID[c.id].n} (${SONG_BY_ID[c.id].lv})`, c.id]));
   let bs, bkOpp, agOpp, brf; // especial do rival: decidido em segredo, depois que você confirma
   if (VS) {
     Net.send({ t: 'sp', sp: ps, bk: myBk, ag: myAg }); msg('Aguardando o adversário confirmar…'); const m = await netWait('sp');
@@ -516,7 +520,7 @@ async function round() {
   else if (MISSION && MISSION.m.botAfter) bs = S.B.grave.length >= MISSION.m.botAfter.n && S.B.specials.includes(MISSION.m.botAfter.sp) ? MISSION.m.botAfter.sp : null; // missão: o inimigo usa o especial assim que N cartas dele caírem (e nunca antes)
   else bs = MISSION && MISSION.m.botFirst && S.round === 1 && [].concat(MISSION.m.botFirst).some(k => S.B.specials.includes(k)) ? botFirstSp([].concat(MISSION.m.botFirst), sk) : Eng.botSpecial(S, sk); // missão pode forçar o especial do Babylon na 1ª rodada
   let rf; if (MISSION && MISSION.m.randFavor && ps === 'rand') { const pv = curVals('P'), bv = curVals('B'), w = [0, 1, 2, 3, 4, 5].filter(i => i !== sk && pv[i] > bv[i]); if (w.length) rf = w[Math.random() * w.length | 0]; } // missão: o dado cai numa skill em que você vence
-  const R = Eng.resolve(S, sk, { P: ps, B: bs }, { P: { blk: myBk, again: myAg, rand: rf }, B: VS ? { blk: bs === 'ggen' ? bkOpp : undefined, again: agOpp } : { blk: aiOpt.blk, again: aiOpt.again, rand: bs === 'rand' ? brf : undefined } }); selSp = null; renderMySp(false);
+  const R = Eng.resolve(S, sk, { P: ps, B: bs }, { P: { blk: myBk, again: myAg, rand: rf, jk: myJk, rev: myRev }, B: VS ? { blk: bs === 'ggen' ? bkOpp : undefined, again: agOpp } : { blk: aiOpt.blk, again: aiOpt.again, rand: bs === 'rand' ? brf : undefined } }); selSp = null; renderMySp(false);
   for (const k of 'PB') { const c = S[k].cur; if (c && R.w === k) c.ws = c.ws && c.ws.sk === R.sk ? { sk: R.sk, n: c.ws.n + 1 } : { sk: R.sk, n: 1 }; } // sequência de vitórias na mesma skill (G-Genius da Yuni)
   const pl = $('#pl');
   for (const [k, sk2] of ['P', 'B'].flatMap(k => [[k, R.sp[k]], [k, R.reuse && R.reuse[k]]]).filter(e => e[1])) {
@@ -539,6 +543,7 @@ async function round() {
   if (wc) { wc.classList.add('win'); lc.classList.add(lc === oC ? 'dieUp' : 'dieDn'); } else { oC.classList.add('dieUp'); mC.classList.add('dieDn'); }
   await sleep(1000); renderPiles();
   msg(R.risky ? `Sacrifício: ${R.risky === 'P' ? 'o adversário venceu por pouco e a carta dele também vai' : 'você venceu por pouco e a sua carta também vai'} para o cemitério.` : R.w ? `${R.w === 'P' ? (VS ? 'A carta do adversário vai' : 'A carta do Bot vai') : 'Sua carta vai'} para o cemitério. A vencedora continua ativa na próxima rodada.` : 'Empate técnico: as duas cartas vão para o cemitério.');
+  if (R.phantom && R.phantom.P) { const n = R.phantom.P, sg = SONG_BY_ID[n.id]; await modal(`<h3 class="stm">Phantom</h3><p>Próxima carta do adversário:</p><p><b>${sg.n}</b> (${sg.lv}) · Level ${sg.lvn} · ${sg.cb} combos · BPM ${sg.bpm}</p><p>${SK.map((k, i) => `${k} <b>${n.v[i]}</b>`).join(' · ')}</p>`, [['OK', true, 'big']]); }
   if (!S.over) { const ok = $('#ok'); ok.hidden = false; ok.disabled = false; ok.textContent = 'Próxima rodada ▶'; await wait(ok); ok.hidden = true; }
   else await sleep(1100);
 }

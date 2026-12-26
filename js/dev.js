@@ -18,7 +18,7 @@
     const bt = box.querySelector('.dv-btns');
     const rnd = n => { const ids = SONGS.map(s => s.id).filter(id => !Player.has(id)).sort(() => Math.random() - .5).slice(0, n); Player.giveMany(ids, 'dev'); };
     bt.append(
-      row('+12 cartas', () => rnd(12)), row('+50 cartas', () => rnd(50)), row('Todas as cartas', () => { Player.giveMany(SONGS.map(s => s.id), 'dev'); SPEC_KEYS.forEach(k => Player.giveSpecial(k, 'dev')); }),
+      row('+12 cartas', () => rnd(12)), row('+50 cartas', () => rnd(50)), row('Todas as cartas', () => { Player.giveMany(SONGS.map(s => s.id), 'dev'); [...SPEC_KEYS, ...SPEC2_KEYS].forEach(k => Player.giveSpecial(k, 'dev')); }),
       row('+100 moedas', () => Player.addCoins(100, 'dev')), row('Liberar todos os modos', () => { Player.MODES.forEach(k => Player.unlock(k, true)); Player.CHARS.forEach(k => Player.giveChar(k, 'dev')); }),
       row('Marcar cartas como vistas', () => Player.markSeen()), row('Zerar progresso', () => { Player.reset(); })
     );

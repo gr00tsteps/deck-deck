@@ -604,7 +604,7 @@ const SPECIALS = {
   rand:  { id: 28, n: 'Random', d: 'ACASO: o jogador adversário gira um dado e o número que cair define a skill da rodada. Se cair a skill escolhida, o dado gira de novo até sair uma skill diferente.' },
   speed: { id: 27, n: 'Speed Up', d: 'Diminui em até 3 pontos, de forma PERMANENTE, a skill CHAOS da carta ativa do oponente.' },
   rest:  { id: 307, n: 'Restaurante do Rage', t: 'Onigiri', d: 'EFEITO PERMANENTE (resto da partida): a música How to cook delicious rice and the effect of delicious rice ganha +3 pontos em cada skill.' },
-  again: { id: 310, n: 'One More Time', t: 'De volta ao jogo', d: 'Você escolhe um especial já usado e o efeito dele é ativado de novo, nesta mesma rodada.' },
+  again: { id: 310, n: 'One More Time', t: 'De volta ao jogo', d: 'Permite reutilizar um especial: você escolhe um especial já usado e o efeito dele é ativado de novo, nesta mesma rodada.' },
   ggen:  { id: 311, n: 'G-Genius', t: 'Plot Twist', d: 'Você escolhe uma skill que o adversário fica impedido de escolher por 5 rodadas (a partir da próxima).' },
   madyuni: { id: 312, n: 'Mad Yuni', t: 'Mudando as regras', d: 'O especial que o adversário usar nesta rodada é impedido de ser ativado e volta para a mão dele.' },
   flame: { id: 313, n: 'Flaming Victory', t: 'Campo minado', d: 'Por 5 rodadas (esta inclusive), a carta ativa do adversário perde 1 ponto residual (permanente) em cada skill.' },
@@ -613,7 +613,7 @@ const SPECIALS = {
   fest:  { id: 308, n: 'Festival', t: 'Dia de festa', d: 'EFEITO DE CAMPO (permanente): músicas que tenham a palavra Matsuri, Festival ou Awa Odori no nome ganham +2 pontos em cada skill.' },
 };
 // Especiais de efeito permanente na carta: chave -> [índice da skill, variação]. Redutores atingem a carta ativa do oponente; Earthworm, a sua.
-const PERM = { slow: [1, -3], speed: [2, -3], nojump: [3, -3], thaw: [4, -3], worm: [5, 3] };
+const PERM = { slow: [1, -3], speed: [2, -3], nojump: [3, -3], thaw: [4, -3], worm: [5, 3], tired: [0, -2] };
 // EX Score: pontos por julgamento (OK = acerto do hold na skill FREEZE; NG = hold perdido)
 const EXPTS = { marvelous: 4, perfect: 3, great: 2, good: 1, miss: 0, ok: 4, ng: 0 };
 // Bônus do EX Score pela nota da partida (tier 1-17 do tema): AAA 10x, AA 5x, A 3x, B 2x, C 1,5x, D 1x, E 0x
@@ -624,6 +624,50 @@ const RADAR_ORDER = [0, 2, 4, 3, 1];   // índices de SK: STREAM (topo) → CHAO
 const TRICKS_PER_SKULL = 10;           // pontos de TRICKS por caveira: 0 = 0 · 1–10 = 1 · 11–20 = 2 … (máx. 10 caveiras)
 const SK_COLOR = ['#ff7a00', '#ffd400', '#ff2bd6', '#00c8ff', '#5dff7a', '#b27bff'];
 const SPEC_KEYS = Object.keys(SPECIALS);
+const SPECIALS2 = {
+  apose: { id: 317, n: "Alice's Pose", t: 'Sakura', d: 'EFEITO DE CAMPO (permanente): a música SAKURA ganha +2 pontos em cada skill.', nw: true },
+  amir: { id: 318, n: "Alice's Mirror", t: 'Minha verdadeira face', d: 'EFEITO DE CAMPO (permanente): enquanto a sua carta ativa for SAKURA, o BPM vira uma skill extra: se o BPM dela for maior que o da carta adversária, você vence a rodada pelo BPM (sem perder pontos).', nw: true },
+  snow: { id: 319, n: 'Snow Days', t: 'Natal', d: 'EFEITO DE CAMPO (permanente): as músicas Ever Snow, Snow Prism, Silent Hill e Thank You Merry Christmas ganham +2 pontos em cada skill.', nw: true },
+  gmorn: { id: 320, n: 'Good Morning', t: 'Hora de acordar', d: 'Dobra os pontos da sua skill STREAM se a carta adversária tiver mais pontos nessa skill.', nw: true },
+  gnight: { id: 321, n: 'Good Night', t: 'Hora de dormir', d: 'Zera a skill STREAM da carta adversária se ela tiver mais pontos nessa skill do que a sua.', nw: true },
+  stomp: { id: 322, n: 'Stomp! Stomp! Stomp!', t: 'Alta voltagem', d: 'Dobra os pontos da sua skill VOLTAGE se ela for menor que a do adversário.', nw: true },
+  phantom: { id: 323, n: 'Phantom', t: 'Infiltração', d: 'Revela os atributos da próxima carta do adversário.', nw: true },
+  cleared: { id: 324, n: 'Cleared', t: 'Confiança', d: 'Se você venceu a rodada anterior, o especial que o adversário usar nesta rodada é anulado (e gasto).', nw: true },
+  master: { id: 325, n: 'Understood Master', t: 'Você que manda', d: 'Mesmo que você perca a carta nesta rodada, é você quem escolhe a skill na próxima.', nw: true },
+  meeting: { id: 326, n: "It's a Meeting", t: 'Combinando', d: 'Se alguma skill (com valor maior que 0) da sua carta empatar com qualquer skill da carta adversária, a rodada vai para o desempate.', nw: true },
+  focus: { id: 327, n: 'Focus', t: 'Não é a primeira vez', d: 'Zera a skill da rodada da carta adversária se ela for a mesma música que a sua carta ativa.', nw: true },
+  hardwork: { id: 328, n: 'Thanks for your hard work', t: 'Dia doce', d: 'EFEITO CONTÍNUO: a cada rodada em que a carta Sweet Sweet ♥ Magic se mantiver ativa, ela ganha +1 ponto permanente em cada skill.', nw: true },
+  tired: { id: 329, n: 'Tired', t: 'Fadiga', d: 'Tira 2 pontos, de forma PERMANENTE, da skill STREAM da carta ativa do oponente.', nw: true },
+  okhold: { id: 330, n: 'O.K.!!!', t: 'Hold it!', d: 'Sua carta ativa ganha +2 pontos em FREEZE a cada rodada, mas você fica preso a essa skill (só pode escolher FREEZE ao atacar) até perder a carta.', nw: true },
+  nghold: { id: 331, n: 'N.G.', t: 'Hold it!', d: 'A carta ativa do adversário perde 2 pontos residuais de FREEZE a cada rodada, até ela ser derrotada.', nw: true },
+  sorry: { id: 332, n: 'Sorry', t: 'Perdendo amizade', d: 'Se o adversário vencer esta rodada, a skill que você usou nela fica zerada na sua próxima carta.', nw: true },
+  oni: { id: 333, n: 'Oni Mode', t: 'Elevando o nível', d: 'EFEITO GLOBAL: a cada rodada, as cartas ativas que não são Challenge perdem 1 ponto residual em cada skill. Acaba quando uma carta Challenge é ativada.', nw: true },
+  upup: { id: 334, n: 'Up! Up!', t: 'Maximum', d: 'Garante a vitória se a rodada empatar.', nw: true },
+  downdown: { id: 335, n: 'Down! Down!', t: 'Minimum', d: 'Em caso de desempate, os MENORES valores (Level, Max Combo, BPM) vencem.', nw: true },
+  letsplay: { id: 336, n: "Let's Play", t: 'Escolha seu nível', d: 'Nesta rodada vence quem tiver a música de maior nível.', nw: true },
+  fine: { id: 337, n: 'OK, Doing Fine', t: 'Vida cheia', d: 'EFEITO CONTÍNUO: +2 pontos em cada skill da sua carta ativa enquanto você ainda não tiver perdido nenhuma carta.', nw: true },
+  awesome: { id: 338, n: 'Awesome!', t: 'Aplausos', d: 'EFEITO CONTÍNUO: enquanto você tiver 3 ou mais Marvelous seguidos, sua carta ativa ganha +3 em cada skill.', nw: true },
+  allin: { id: 339, n: 'Now, Go Towards It!', t: 'Tudo ou nada!', d: 'A skill da rodada da sua carta ativa soma o valor de todas as outras skills, e as demais ficam zeradas (permanente) até a carta cair.', nw: true },
+  thanks: { id: 340, n: 'Thanks!', t: 'É pra mim?', d: 'Rouba o efeito do especial que o adversário ativar nesta rodada.', nw: true },
+  jmarv: { id: 341, n: 'Marvelous!', t: 'Milimétrico', d: 'Escolha uma skill: se você vencer por Marvelous (margem de 5 ou mais), a sua carta vencedora ganha +5 nela, de forma permanente.', nw: true },
+  jperf: { id: 342, n: 'Perfect!', t: 'Preciso!', d: 'Escolha uma skill: se você vencer por Perfect ou melhor (margem de 2 ou mais), a sua carta vencedora ganha +3 nela, de forma permanente.', nw: true },
+  jgreat: { id: 343, n: 'Great!', t: 'Em tempo!', d: 'Escolha uma skill: se você vencer por Great ou melhor (vitória sem desempate), a sua carta vencedora ganha +2 nela, de forma permanente.', nw: true },
+  jgood: { id: 344, n: 'Good!', t: 'Dever de casa', d: 'Escolha uma skill: se você vencer a rodada (até no desempate), a sua carta vencedora ganha +1 nela, de forma permanente.', nw: true },
+  miss: { id: 345, n: 'Miss...', t: 'Aprendendo com os erros', d: 'Escolha uma skill: se você perder esta rodada, a sua próxima carta ganha +5 nela.', nw: true },
+  sortbpm: { id: 346, n: 'Sort by BPM', t: 'BPM', d: 'Por 3 rodadas (esta inclusive), vence a música de maior BPM.', nw: true },
+  sortlv: { id: 347, n: 'Sort by Difficulty', t: 'Level', d: 'Por 3 rodadas (esta inclusive), vence a música de maior nível.', nw: true },
+  radar: { id: 348, n: 'Groove Radar', t: 'O conjunto da obra', d: 'Vence quem tiver a maior soma das 6 skills. A carta vencedora perde exatamente o valor de cada skill da perdedora.', nw: true },
+  fastbpm: { id: 349, n: 'Fast', t: 'Passos rápidos', d: 'Nesta rodada vence a música de maior BPM. Se alguém usar Slow na mesma rodada, vai para o desempate.', nw: true },
+  slowbpm: { id: 350, n: 'Slow', t: 'Passos lentos', d: 'Nesta rodada vence a música de MENOR BPM. Se alguém usar Fast na mesma rodada, vai para o desempate.', nw: true },
+  x05: { id: 351, n: '0.5x', t: 'Embolado', d: 'Sua carta ativa DOBRA a skill CHAOS, mas perde metade da VOLTAGE (permanente).', nw: true },
+  x1: { id: 352, n: '1X', t: 'Modo padrão', d: 'Se 0.5x ou 2x já foram usados, as skills CHAOS e VOLTAGE da sua carta ativa voltam aos valores originais.', nw: true },
+  x2: { id: 353, n: '2X', t: 'Velocidade da luz', d: 'Sua carta ativa DOBRA a skill VOLTAGE, mas perde metade da CHAOS (permanente).', nw: true },
+  sudden: { id: 354, n: 'Sudden', t: 'Olhe para cima', d: 'Corta o upgrade da carta 0.5x do adversário (CHAOS volta ao valor original), mas mantém o nerf da VOLTAGE.', nw: true },
+  hidden: { id: 355, n: 'Hidden', t: 'Olhe para baixo', d: 'Corta o upgrade da carta 2x do adversário (VOLTAGE volta ao valor original), mas mantém o nerf da CHAOS.', nw: true },
+};
+Object.assign(SPECIALS, SPECIALS2); // cartas novas: só aparecem para quem as possui (ainda sem fonte de obtenção)
+const SPEC2_KEYS = Object.keys(SPECIALS2);
+
 // Cartas de personagem (vêm com o personagem, em missões). Chave = id do avatar. O bônus é +1 em cada skill das músicas do nível indicado (ainda não aplicado nas partidas).
 const CHAR_CARDS = {
   player: { id: 300, n: 'Babylon', t: 'Primeiros passos', lv: 'Beginner' },
@@ -633,12 +677,13 @@ const CHAR_CARDS = {
   bot: { id: 304, n: 'Louis - CONCENT III', t: 'Rei da dança', lv: 'Difficult' },
   c4: { id: 306, n: 'Ruby', t: '¡A bailar!', fx: true, d: 'EFEITO DE CAMPO (permanente, vale para os dois lados): cartas que NÃO forem de músicas com temática latina ou praiana perdem 2 pontos em todas as skills. As músicas Caribbean Queen, La Señorita e La Señorita Virtual ganham 2 pontos adicionais em cada skill.' },
   c16: { id: 309, n: 'Yuni', t: 'Vida noturna', fx: true, d: 'EFEITO DE CAMPO (permanente): as músicas Yuni’s Nocturnal Days e Sparkle Dreams ganham +3 pontos nas skills com valor maior que 0.' },
+  c1: { id: 316, n: 'Alice', t: 'Wonderland', fx: true, d: 'Permite reviver uma carta do seu cemitério: você escolhe uma carta já derrotada e ela volta ao topo do seu baralho com os valores originais.' },
   c17: { id: 305, n: 'Emi', t: 'Graduação', songs: ['Graduation', 'Morning Glory', 'Sweet Sweet ♥ Magic', 'Carnival Day', 'Hana Ranman ~Flowers~'], d: 'As cartas das músicas a seguir ganham +3 pontos em cada skill com valores maiores que 1 (efeito permanente): Graduation, Morning Glory, Sweet Sweet ♥ Magic, Carnival Day e Hana Ranman ~Flowers~.' },
 };
 const CHAR_KEYS = Object.keys(CHAR_CARDS), CHAR_DESC = c => c.d || `Bônus de +1 ponto em cada skill de músicas do nível ${c.lv}.`;
 // Na Partida Rápida (Single) a carta de personagem pode ser escolhida como especial (por enquanto SEM efeito). Fica fora de SPEC_KEYS: não entra em decks aleatórios, Versus nem missões.
 const CHAR_SPEC_KEYS = CHAR_KEYS.map(ak => { const c = CHAR_CARDS[ak], k = 'cc_' + ak; SPECIALS[k] = { id: c.id, n: c.n, d: c.fx ? c.d : c.songs ? 'EFEITO DE CAMPO: até o fim da partida, as músicas a seguir (de qualquer nível) ganham +3 pontos em cada skill com valor maior que 1: ' + c.songs.join(', ') + '.' : c.lv === 'Beginner' ? 'EFEITO DE CAMPO: até o fim da partida, suas músicas Beginner ganham +1 ponto em todas as skills.' : CHAR_DESC(c) + ' (sem efeito por enquanto)', char: ak }; return k; });
-const SPEC_FILE = { 300: 'char-babylon', 301: 'char-rage', 302: 'char-disco', 303: 'char-gus', 304: 'char-louis', 305: 'char-emi', 306: 'char-ruby', 309: 'char-yuni', 307: 'restaurante-rage', 308: 'festival', 310: 'one-more-time', 311: 'g-genius', 312: 'mad-yuni', 313: 'flaming-victory', 314: 'in-perfect-form', 315: 'unbelievable', 20: 'shockarrow', 21: 'reverse', 22: 'jenny', 23: 'zero', 24: 'roulette', 25: 'brakes', 26: 'cut', 27: 'boost', 28: 'random', 200: 'freezeoff', 201: 'jumpoff', 203: 'waves' }; // arte dos especiais em assets/cards/especiais/
+const SPEC_FILE = { 316: 'char-alice', 317: 'alices-pose', 318: 'alices-mirror', 319: 'snow-days', 320: 'good-morning', 321: 'good-night', 322: 'stomp', 323: 'phantom', 324: 'cleared', 325: 'understood-master', 326: 'its-a-meeting', 327: 'focus', 328: 'thanks-hard-work', 329: 'tired', 330: 'ok-hold', 331: 'ng-hold', 332: 'sorry', 333: 'oni-mode', 334: 'up-up', 335: 'down-down', 336: 'lets-play', 337: 'doing-fine', 338: 'awesome', 339: 'now-go-towards-it', 340: 'thanks', 341: 'marvelous', 342: 'perfect', 343: 'great', 344: 'good', 345: 'miss', 346: 'sort-bpm', 347: 'sort-difficulty', 348: 'groove-radar', 349: 'fast', 350: 'slow', 351: 'speed-05x', 352: 'speed-1x', 353: 'speed-2x', 354: 'sudden', 355: 'hidden', 300: 'char-babylon', 301: 'char-rage', 302: 'char-disco', 303: 'char-gus', 304: 'char-louis', 305: 'char-emi', 306: 'char-ruby', 309: 'char-yuni', 307: 'restaurante-rage', 308: 'festival', 310: 'one-more-time', 311: 'g-genius', 312: 'mad-yuni', 313: 'flaming-victory', 314: 'in-perfect-form', 315: 'unbelievable', 20: 'shockarrow', 21: 'reverse', 22: 'jenny', 23: 'zero', 24: 'roulette', 25: 'brakes', 26: 'cut', 27: 'boost', 28: 'random', 200: 'freezeoff', 201: 'jumpoff', 203: 'waves' }; // arte dos especiais em assets/cards/especiais/
 const img = id => 'assets/cards/' + (SONG_BY_ID[id] ? SONG_BY_ID[id].f : 'especiais/' + SPEC_FILE[id]) + '.webp';
 const VERSO = 'assets/cards/verso.webp';
 

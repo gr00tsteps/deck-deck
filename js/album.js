@@ -42,7 +42,7 @@
     }).join('');
   }
   function drawEff() {
-    $('#aEff').innerHTML = SPEC_KEYS.map(k => !Player.hasSpecial(k) ? '<div class="asl unk eff"><span>?</span><small>???</small></div>' : `<button class="asl own eff" data-id="${SPECIALS[k].id}" title="${esc(SPECIALS[k].n)}: ${esc(SPECIALS[k].d)}"><img src="${img(SPECIALS[k].id)}" alt="" loading="lazy"><small>${esc(SPECIALS[k].n)}</small></button>`).join('')
+    $('#aEff').innerHTML = [...SPEC_KEYS, ...SPEC2_KEYS].map(k => !Player.hasSpecial(k) ? '<div class="asl unk eff"><span>?</span><small>???</small></div>' : `<button class="asl own eff" data-id="${SPECIALS[k].id}" title="${esc(SPECIALS[k].n)}: ${esc(SPECIALS[k].d)}"><img src="${img(SPECIALS[k].id)}" alt="" loading="lazy"><small>${esc(SPECIALS[k].n)}</small></button>`).join('')
       + CHAR_KEYS.map(k => { const c = CHAR_CARDS[k]; return !Player.hasChar(k) ? '<div class="asl unk eff"><span>?</span><small>???</small></div>' : `<button class="asl own eff" data-id="${c.id}" title="${esc(c.n)} · ${esc(c.t)}: ${esc(CHAR_DESC(c))}"><img src="${img(c.id)}" alt="" loading="lazy"><small>${esc(c.n)}</small></button>`; }).join('');
   }
   function leaveVer() { if (ver) { cardsOf(ver).forEach(s => Player.isNew(s.id) && Player.markSeen(s.id)); ver = null; } } // viu as novas: o selo some
